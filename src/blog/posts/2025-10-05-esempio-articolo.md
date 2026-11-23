@@ -1,6 +1,5 @@
 ---
 title: Esempio di articolo lungo
-type: article
 summary: Bozza di esempio. Il sommario appare nel flusso, il testo completo nella sua pagina.
 draft: true
 ---

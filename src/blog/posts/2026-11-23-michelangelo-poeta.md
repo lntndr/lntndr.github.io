@@ -1,7 +1,5 @@
 ---
 title: Michelangelo Poeta
-type: link
-link: https://fontsinuse.com/uses/67695/michelangelo-poeta-album-art
 draft: true
 ---
 

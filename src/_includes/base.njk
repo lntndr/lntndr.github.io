@@ -1,22 +1,23 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   {% set pageTitle = (title + " ❧ " + site.title) if title else site.title %}
   {% set pageDescription = summary or description or site.description %}
   <title>{{ pageTitle }}</title>
-  <meta name="description" content="{{ pageDescription }}" />
-  <meta name="author" content="{{ site.title }}" />
-  <meta name="robots" content="index, follow" />
-  <link rel="icon" href="/favicon.ico" />
-  <link rel="canonical" href="{{ site.url }}{{ page.url }}" />
-  <link rel="alternate" type="application/atom+xml" title="{{ site.title }}" href="/feed.xml" />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="{{ site.url }}{{ page.url }}" />
-  <meta property="og:title" content="{{ pageTitle }}" />
-  <meta property="og:description" content="{{ pageDescription }}" />
-  <link rel="stylesheet" href="/css/site.css" />
+  <meta name="description" content="{{ pageDescription }}">
+  <meta name="author" content="{{ site.title }}">
+  <meta name="robots" content="index, follow">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="canonical" href="{{ site.url }}{{ page.url }}">
+  <link rel="alternate" type="application/atom+xml" title="{{ site.title }}" href="/feed.xml">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{ site.url }}{{ page.url }}">
+  <meta property="og:title" content="{{ pageTitle }}">
+  <meta property="og:description" content="{{ pageDescription }}">
+  <link rel="stylesheet" href="/css/site.css">
+  <script type="module" src="/js/orbit.js"></script>
   {% if page.url == "/" %}
   <script type="application/ld+json">
     {
@@ -36,41 +37,33 @@
   </script>
   {% endif %}
 </head>
-<body{% if page.url == "/" %} class="home"{% endif %}>
-<header>
-  <nav aria-label="Principale">
-    {% if page.url == "/" %}<span></span>{% else %}<a class="wordmark" href="/">Andrea Lanterna</a>{% endif %}
-    <span class="nav-links">
-      <a href="/blog/"{% if page.url.startsWith("/blog/") %} aria-current="page"{% endif %}>blog</a>
-      <a href="/chi-sono/"{% if page.url == "/chi-sono/" %} aria-current="page"{% endif %}>chi sono</a>
-    </span>
+<body>
+<div class="with-rail">
+  <header class="rail">
+    <a class="orbit" href="/" aria-label="Andrea Lanterna, pagina iniziale" data-orbit>
+      <svg class="orbit__still" viewBox="0 0 200 200" aria-hidden="true">
+        <circle cx="100" cy="100" r="100"/>
+        <g><circle cx="150" cy="100" r="6"/><circle cx="125" cy="143" r="6"/><circle cx="75" cy="143" r="6"/><circle cx="50" cy="100" r="6"/><circle cx="75" cy="57" r="6"/><circle cx="125" cy="57" r="6"/><circle cx="100" cy="100" r="6"/></g>
+      </svg>
+      <canvas class="orbit__live" aria-hidden="true"></canvas>
+    </a>
+    <p class="rail__spine vertical-text"><strong>andrea lanterna</strong></p>
+  </header>
+  <nav class="side" aria-label="Principale">
+    <ul class="stack" role="list">
+      <li><a href="/blog/"{% if page.url.startsWith("/blog/") %} aria-current="page"{% endif %}>blog</a></li>
+      <li><a href="/chi-sono/"{% if page.url == "/chi-sono/" %} aria-current="page"{% endif %}>chi sono</a></li>
+      <li><a href="/feed.xml">feed</a></li>
+    </ul>
   </nav>
-  {% if page.url == "/" %}
-  <div class="intro">
-    <h1>Andrea Lanterna</h1>
-    <p>❧ Lavoro per IDA tra Milano e la Liguria. Nell'attesa di un sito migliore puoi contattarmi {% include "contact.njk" %}.</p>
-  </div>
-  {% endif %}
-</header>
-<main>
+  <div class="page-column">
+    <main>
 {{ content | safe }}
-</main>
-<footer>
-  &copy; {{ site.year }} AL ❧ <a href="https://medium.com/@andrealanterna">medium</a> ❧ <a href="/feed.xml">feed</a>
-</footer>
-{% if page.url == "/" %}
-<script type="module">
-  import { startCanvasAnimation } from '/canvasAnimation.js';
-
-  Promise.all([
-    document.fonts.ready,
-    new Promise(resolve => window.addEventListener('DOMContentLoaded', resolve))
-  ]).then(() => {
-    requestAnimationFrame(() => {
-      startCanvasAnimation();
-    });
-  });
-</script>
-{% endif %}
+    </main>
+    <footer class="site-footer">
+      &copy; {{ site.year }} AL ❧ <a href="https://medium.com/@andrealanterna">medium</a>
+    </footer>
+  </div>
+</div>
 </body>
 </html>

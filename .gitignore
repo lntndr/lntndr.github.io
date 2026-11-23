@@ -1,4 +1,5 @@
 .DS_Store
 .claude/
+.cache/
 node_modules/
 _site/

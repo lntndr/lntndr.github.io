@@ -1,6 +1,5 @@
 ---
 title: Esempio di citazione
-type: quote
 draft: true
 ---
 

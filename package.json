@@ -2,11 +2,13 @@
   "name": "andrealanterna-site",
   "scripts": {
     "dev": "eleventy --serve --port=8080",
-    "build": "eleventy"
+    "build": "eleventy",
+    "validate": "node scripts/validate.mjs"
   },
   "devDependencies": {
     "@11ty/eleventy": "3.1.8",
-    "@11ty/eleventy-plugin-rss": "3.1.0"
+    "@11ty/eleventy-plugin-rss": "3.1.0",
+    "vnu-jar": "26.11.20"
   },
   "type": "module",
   "private": true

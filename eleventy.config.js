@@ -1,4 +1,5 @@
 import { feedPlugin } from "@11ty/eleventy-plugin-rss";
+import { toneAt } from "./lib/tones.js";
 
 const dateFormatter = new Intl.DateTimeFormat("it-IT", {
   day: "numeric",
@@ -14,7 +15,9 @@ export default function (eleventyConfig) {
 
   // Drafts appear with `npm run dev` and are left out of `npm run build`.
   eleventyConfig.addPreprocessor("drafts", "*", (data) => {
-    if (data.draft && process.env.ELEVENTY_RUN_MODE === "build") return false;
+    if (data.draft && process.env.ELEVENTY_RUN_MODE === "build" && !process.env.INCLUDE_DRAFTS) {
+      return false;
+    }
   });
 
   eleventyConfig.addCollection("posts", (api) =>
@@ -23,9 +26,7 @@ export default function (eleventyConfig) {
 
   eleventyConfig.addFilter("dateIt", (date) => dateFormatter.format(date));
   eleventyConfig.addFilter("dateIso", (date) => date.toISOString().slice(0, 10));
-  eleventyConfig.addFilter("domain", (url) =>
-    new URL(url).hostname.replace(/^www\./, ""),
-  );
+  eleventyConfig.addFilter("toneAt", toneAt);
   eleventyConfig.addFilter("byYear", (posts = []) => {
     const years = new Map();
     for (const post of posts) {

@@ -1,18 +1,13 @@
 ---
 layout: base.njk
 ---
-<div class="canvas-wrapper">
-  <canvas id="ps2Canvas" aria-hidden="true"></canvas>
-  <noscript>
-    <p>Se nel browser vi fosse un po' di JavaScript il sito ne sarebbe assai più bello</p>
-  </noscript>
-</div>
+<h1 class="visually-hidden">Andrea Lanterna</h1>
 {% if collections.posts.length %}
-<section class="latest" aria-labelledby="latest-title">
-  <h2 id="latest-title">Ultime note</h2>
+<h2 class="visually-hidden">Ultime note</h2>
+<ul class="mosaic" role="list">
   {% for post in collections.posts | batch(5) | first %}
-    {% include "entry.njk" %}
+  <li>{% include "cover.njk" %}</li>
   {% endfor %}
-  <p class="more"><a href="/blog/">Tutto l'archivio</a></p>
-</section>
+</ul>
+<p class="more"><a href="/blog/">Tutto l'archivio</a></p>
 {% endif %}

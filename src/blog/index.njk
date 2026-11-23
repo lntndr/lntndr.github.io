@@ -3,20 +3,19 @@ layout: base.njk
 title: Blog
 description: Note, link e articoli di Andrea Lanterna.
 ---
-<h1 class="page-title">Blog</h1>
+<h1 class="visually-hidden">Blog</h1>
 {% set years = collections.posts | byYear %}
 {% if years.length %}
-<nav class="years" aria-label="Archivio per anno">
-  {% for group in years %}<a href="#y{{ group.year }}">{{ group.year }}</a>{% endfor %}
-</nav>
 {% for group in years %}
-<section id="y{{ group.year }}" aria-labelledby="h{{ group.year }}">
-  <h2 class="year" id="h{{ group.year }}">{{ group.year }}</h2>
-  {% for post in group.items %}
-    {% include "entry.njk" %}
-  {% endfor %}
+<section aria-labelledby="y{{ group.year }}">
+  <h2 class="year-band" id="y{{ group.year }}">{{ group.year }}</h2>
+  <ul class="mosaic" role="list">
+    {% for post in group.items %}
+    <li>{% include "cover.njk" %}</li>
+    {% endfor %}
+  </ul>
 </section>
 {% endfor %}
 {% else %}
-<p class="empty">Ancora niente da leggere.</p>
+<div class="reading"><p>Ancora niente da leggere.</p></div>
 {% endif %}

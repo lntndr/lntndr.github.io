@@ -1,13 +1,8 @@
 ---
 layout: base.njk
 ---
-<article class="post">
-  <p class="entry-meta"><time datetime="{{ page.date | dateIso }}">{{ page.date | dateIt }}</time>{% if draft %} ❧ bozza{% endif %}</p>
-  {% if type == "link" %}
-  <h1><a href="{{ link }}">{{ title }} <span aria-hidden="true">↗</span></a></h1>
-  <p class="entry-domain">{{ link | domain }}</p>
-  {% else %}
-  <h1>{{ title }}</h1>
-  {% endif %}
+<article class="reading">
+  <p class="reading__meta"><time datetime="{{ page.date | dateIso }}">{{ page.date | dateIt }}</time>{% if draft %} ❧ bozza{% endif %}</p>
+  <h1 class="page-title">{{ title }}</h1>
   <div class="prose">{{ content | safe }}</div>
 </article>
