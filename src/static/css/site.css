@@ -1,0 +1,216 @@
+:root {
+  --bg: #f5f5f5;
+  --text: #222222;
+  --link: #0d7abf;
+  --circle-bg: #1B98E0;
+  --text-muted: #555555;
+  --rule: #d4d4d4;
+  --measure: 38rem;
+  /* To try another typeface, change this stack and the faces below. */
+  --font-text: 'Neue moderne Grotesk Local', 'Source Serif', Georgia, serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #222222;
+    --text: #f5f5f5;
+    --link: #4db8e8;
+    --text-muted: #cccccc;
+    --rule: #444444;
+  }
+}
+
+/* Neue moderne Grotesk FS is a trial: it is read only from the fonts installed
+   on this machine and no font file is published. */
+@font-face { font-family: 'Neue moderne Grotesk Local'; src: local('NeuemoderneGroteskFS-Regular'); font-weight: 400; font-style: normal; }
+@font-face { font-family: 'Neue moderne Grotesk Local'; src: local('NeuemoderneGroteskFS-Italic'); font-weight: 400; font-style: italic; }
+@font-face { font-family: 'Neue moderne Grotesk Local'; src: local('NeuemoderneGroteskFS-Medium'); font-weight: 500 600; font-style: normal; }
+@font-face { font-family: 'Neue moderne Grotesk Local'; src: local('NeuemoderneGroteskFS-MediumItalic'); font-weight: 500 600; font-style: italic; }
+@font-face { font-family: 'Neue moderne Grotesk Local'; src: local('NeuemoderneGroteskFS-Black'); font-weight: 800 900; font-style: normal; }
+@font-face { font-family: 'Neue moderne Grotesk Local'; src: local('NeuemoderneGroteskFS-BlackItalic'); font-weight: 800 900; font-style: italic; }
+
+@font-face {
+  font-family: 'Source Serif';
+  src: url('/fonts/SourceSerif4Variable-Roman.otf.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 1 999;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Source Serif';
+  src: url('/fonts/SourceSerif4Variable-Italic.otf.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 1 999;
+  font-display: swap;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--bg);
+  font-size: 112.5%;
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding: 3vh clamp(1rem, 6vw, 4rem);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-text);
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+header, main, footer {
+  width: 100%;
+  max-width: var(--measure);
+  margin-inline: auto;
+}
+
+a {
+  color: var(--link);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+a:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+header nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+.wordmark {
+  color: var(--text);
+  font-weight: 900;
+  font-size: 1.2rem;
+}
+.nav-links { display: flex; gap: 1.1rem; }
+.nav-links a { color: var(--text-muted); font-weight: 400; }
+.nav-links a[aria-current="page"] { color: var(--text); font-weight: 600; }
+
+main { flex: 1; padding-block: 3.5rem 2rem; }
+
+footer {
+  padding-top: 1.25rem;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+/* Home */
+.home header, .home footer { max-width: 800px; }
+.home main { display: flex; flex-direction: column; padding-block: 1rem; }
+.intro {
+  margin-top: 4vh;
+  text-align: center;
+  font-size: 1.45rem;
+  line-height: 1.2;
+}
+.intro h1, .intro p { display: inline; margin: 0; font-size: 1em; }
+.intro h1 { font-weight: 900; color: var(--text-muted); }
+
+.canvas-wrapper {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+canvas { display: block; max-width: 100%; height: auto; }
+.canvas-wrapper noscript {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.2em;
+  font-style: italic;
+  text-align: center;
+}
+
+.latest { margin-top: 2rem; }
+.latest > h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.45rem;
+  font-weight: 900;
+  line-height: 1.15;
+}
+.more { margin-top: 1.5rem; }
+
+/* Blog */
+.page-title {
+  margin: 0 0 1.5rem;
+  font-size: clamp(2.5rem, 9vw, 4rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: lowercase;
+}
+.years {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  margin-bottom: 2rem;
+}
+.years a { color: var(--text-muted); font-weight: 400; }
+.year {
+  margin: 2.5rem 0 0;
+  padding-bottom: 0.3rem;
+  border-bottom: 2px solid var(--text);
+  font-size: 1.45rem;
+  font-weight: 900;
+}
+.entry {
+  padding-block: 1.25rem;
+  border-bottom: 1px solid var(--rule);
+}
+.entry p { margin: 0; }
+.entry-meta { color: var(--text-muted); font-size: 0.85rem; margin: 0 0 0.3rem; }
+.entry-meta a { color: inherit; font-weight: 400; }
+.entry h3 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.entry h3 a { color: var(--text); font-weight: inherit; }
+.entry-domain { color: var(--text-muted); font-size: 0.85rem; margin: 0.1rem 0 0.5rem; }
+.entry h3 + p:not(.entry-domain) { margin-top: 0.35rem; }
+
+.post h1 {
+  margin: 0;
+  font-size: clamp(2rem, 7vw, 3rem);
+  font-weight: 900;
+  line-height: 1.05;
+}
+.post h1 a { color: var(--text); font-weight: inherit; }
+.post .entry-domain { margin-top: 0.4rem; }
+.post .prose { margin-top: 1.5rem; }
+
+.prose p { margin: 0 0 1em; }
+.prose > :last-child { margin-bottom: 0; }
+.prose h2 { margin: 1.8em 0 0.4em; font-size: 1.3rem; font-weight: 900; line-height: 1.2; }
+.prose blockquote {
+  margin: 0 0 1em;
+  padding-left: 1rem;
+  border-left: 3px solid var(--circle-bg);
+  font-style: italic;
+}
+.prose blockquote p:last-child { margin-bottom: 0; }
+.prose img { display: block; max-width: 100%; height: auto; }
+
+.empty { color: var(--text-muted); }
+
+::selection { background: var(--text); color: var(--bg); }

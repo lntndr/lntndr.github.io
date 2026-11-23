@@ -1,0 +1,18 @@
+---
+layout: base.njk
+---
+<div class="canvas-wrapper">
+  <canvas id="ps2Canvas" aria-hidden="true"></canvas>
+  <noscript>
+    <p>Se nel browser vi fosse un po' di JavaScript il sito ne sarebbe assai più bello</p>
+  </noscript>
+</div>
+{% if collections.posts.length %}
+<section class="latest" aria-labelledby="latest-title">
+  <h2 id="latest-title">Ultime note</h2>
+  {% for post in collections.posts | batch(5) | first %}
+    {% include "entry.njk" %}
+  {% endfor %}
+  <p class="more"><a href="/blog/">Tutto l'archivio</a></p>
+</section>
+{% endif %}
