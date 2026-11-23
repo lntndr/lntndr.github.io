@@ -83,9 +83,16 @@
 
   .page-column > main { flex: 1; }
 
+  /* The free space around the column splits at the golden ratio: 0.618 before, 0.382 after. */
   .reading {
-    width: min(100%, 44rem);
-    padding: clamp(1.5rem, 5vw, 4rem) clamp(1rem, 4vw, 3rem);
+    --reading-gutter: clamp(1rem, 4vw, 3rem);
+    --reading-measure: 34rem;
+    width: min(100% - 2 * var(--reading-gutter), var(--reading-measure));
+    margin-inline-start: max(
+      var(--reading-gutter),
+      min((100% - var(--reading-measure)) * 0.618, 100% - var(--reading-measure) - var(--reading-gutter))
+    );
+    padding-block: clamp(1.5rem, 5vw, 4rem);
   }
 
   .mosaic {
@@ -242,7 +249,17 @@
     line-height: 1;
     text-transform: lowercase;
     overflow-wrap: anywhere;
-    hyphens: auto;
+    hyphens: manual;
+  }
+
+  :is(.cover__title, .page-title) { text-wrap: balance; }
+
+  /* Only long words may break, so short ones move whole to the next line. */
+  @supports (hyphenate-limit-chars: 14 5 5) {
+    :is(.cover__title, .page-title) {
+      hyphens: auto;
+      hyphenate-limit-chars: 14 5 5;
+    }
   }
 
   .cover__title a { font-weight: inherit; text-decoration: none; }
@@ -281,7 +298,7 @@
     line-height: 1;
     text-transform: lowercase;
     overflow-wrap: anywhere;
-    hyphens: auto;
+    hyphens: manual;
   }
 
   .page-title a { font-weight: inherit; text-decoration: none; }

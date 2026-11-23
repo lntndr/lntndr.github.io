@@ -5,6 +5,7 @@ import { patternFor } from "./lib/covers/pattern.js";
 import { checkMasters, photoCover } from "./lib/covers/photo.js";
 import { resolveCover } from "./lib/covers/resolve.js";
 import { toneAt } from "./lib/tones.js";
+import { smartApostrophes } from "./lib/typography.js";
 import photoSamples from "./src/_data/photoSamples.js";
 
 const dateFormatter = new Intl.DateTimeFormat("it-IT", {
@@ -49,6 +50,13 @@ export default function (eleventyConfig) {
     }
     return posts;
   });
+
+  // Italian quotes and typographic apostrophes in the text, without other automatic replacements.
+  eleventyConfig.amendLibrary("md", (md) => {
+    md.set({ typographer: true, quotes: "«»‘’" });
+    md.disable("replacements");
+  });
+  eleventyConfig.addFilter("smartApostrophes", smartApostrophes);
 
   eleventyConfig.addFilter("dateIt", (date) => dateFormatter.format(date));
   eleventyConfig.addFilter("dateIso", (date) => date.toISOString().slice(0, 10));

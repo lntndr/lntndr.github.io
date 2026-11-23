@@ -8,6 +8,7 @@ import { fingerprint, normalizeWords } from "../lib/covers/fingerprint.js";
 import { contrast, CREAM, INK, readableText } from "../lib/covers/contrast.js";
 import { graphicCover, inlineSvg } from "../lib/covers/graphic.js";
 import { checkMasters, masterProblems, parsePhoto } from "../lib/covers/photo.js";
+import { smartApostrophes } from "../lib/typography.js";
 import { GENERATORS, patternFor } from "../lib/covers/pattern.js";
 import { createRandom } from "../lib/covers/fingerprint.js";
 import { fitMother, MOTHERS } from "../lib/covers/patterns/echo.js";
@@ -511,4 +512,10 @@ test("masters with personal metadata or oversized sides stop the build", async (
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }
+});
+
+test("titles get typographic apostrophes and covers ignore the difference", () => {
+  assert.equal(smartApostrophes("L'idea dell'anno, un po' tardi"), "L’idea dell’anno, un po’ tardi");
+  assert.equal(smartApostrophes("Nessun apostrofo"), "Nessun apostrofo");
+  assert.equal(fingerprint("L'idea", "un'altra"), fingerprint("L’idea", "un’altra"));
 });
