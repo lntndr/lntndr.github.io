@@ -65,15 +65,20 @@
 @layer composition {
   .with-rail {
     display: grid;
+    --side-foot: 4.25rem;
     grid-template-columns: var(--rail-size) minmax(0, 1fr) var(--side-size);
+    grid-template-rows: minmax(calc(100vh - var(--side-foot)), auto) auto 1fr;
     min-height: 100vh;
   }
 
   .page-column {
     display: flex;
     flex-direction: column;
+    grid-column: 2;
+    grid-row: 1 / -1;
     min-width: 0;
     min-height: 100vh;
+    border-inline-end: 1px solid var(--color-ink);
   }
 
   .page-column > main { flex: 1; }
@@ -112,10 +117,10 @@
 
   @media (max-width: 40rem) {
     .with-rail { display: block; }
-    .page-column { min-height: 0; }
+    .page-column { min-height: 0; border-inline-end: 0; }
     .mosaic { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(12rem, auto); }
     .mosaic > :nth-child(n) { grid-column: auto; }
-    .side .stack { display: flex; gap: 1rem; }
+    :is(.side, .side-end) .stack { display: flex; gap: 1rem; }
   }
 }
 
@@ -139,6 +144,8 @@
   .rail {
     position: sticky;
     top: 0;
+    grid-column: 1;
+    grid-row: 1 / -1;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -187,19 +194,29 @@
   .orbit[data-live] .orbit__live { display: block; }
   .orbit[data-live] .orbit__still { display: none; }
 
+  /* Ends where the year and links begin, so the sticky menu stops against them. */
+  .side-room { grid-column: 3; grid-row: 1; }
+
   .side {
     position: sticky;
     top: 0;
-    grid-column: 3;
-    grid-row: 1;
-    height: 100vh;
-    padding: 1.25rem 1rem;
-    border-inline-start: 1px solid var(--color-ink);
+    padding: 1.25rem 1rem 0.4rem;
     background: var(--color-cream);
   }
 
-  .side a { font-weight: 500; text-decoration: none; }
-  .side a:hover { text-decoration: underline; }
+  /* Year and links: they rise while scrolling until they touch the menu. */
+  .side-end {
+    grid-column: 3;
+    grid-row: 2;
+    display: grid;
+    align-content: end;
+    min-height: var(--side-foot);
+    padding: 0 1rem 1.25rem;
+    font-size: 0.9rem;
+  }
+
+  :is(.side, .side-end) a { font-weight: 500; text-decoration: none; }
+  :is(.side, .side-end) a:hover { text-decoration: underline; }
   .side a[aria-current] { font-weight: 900; }
 
   .cover {
@@ -277,12 +294,6 @@
   .prose blockquote { margin: 0 0 1em; padding-inline-start: 1rem; border-inline-start: 3px solid var(--color-blue); font-style: italic; }
   .prose img { display: block; max-width: 100%; height: auto; }
 
-  .site-footer {
-    padding: 0.75rem 1rem;
-    border-block-start: 1px solid var(--color-ink);
-    font-size: 0.9rem;
-  }
-
   @media (hover: hover) {
     .cover:hover { box-shadow: inset 0 0 0 0.5rem var(--tone-fg); }
   }
@@ -304,8 +315,12 @@
       position: static;
       height: auto;
       padding: 0.6rem 1rem;
-      border-inline-start: 0;
       border-block-end: 1px solid var(--color-ink);
+    }
+    .side-end {
+      min-height: 0;
+      padding: 0.6rem 1rem;
+      border-block-start: 1px solid var(--color-ink);
     }
   }
 

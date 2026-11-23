@@ -49,21 +49,26 @@
     </a>
     <p class="rail__spine vertical-text"><strong>andrea lanterna</strong></p>
   </header>
-  <nav class="side" aria-label="Principale">
-    <ul class="stack" role="list">
-      <li><a href="/blog/"{% if page.url.startsWith("/blog/") %} aria-current="page"{% endif %}>blog</a></li>
-      <li><a href="/chi-sono/"{% if page.url == "/chi-sono/" %} aria-current="page"{% endif %}>chi sono</a></li>
-      <li><a href="/feed.xml">feed</a></li>
-    </ul>
-  </nav>
+  <div class="side-room">
+    <nav class="side" aria-label="Principale">
+      <ul class="stack" role="list">
+        <li><a href="/blog/"{% if page.url.startsWith("/blog/") %} aria-current="page"{% endif %}>blog</a></li>
+        <li><a href="/chi-sono/"{% if page.url == "/chi-sono/" %} aria-current="page"{% endif %}>chi sono</a></li>
+        <li><a href="/feed.xml">feed</a></li>
+      </ul>
+    </nav>
+  </div>
   <div class="page-column">
     <main>
 {{ content | safe }}
     </main>
-    <footer class="site-footer">
-      &copy; {{ site.year }} AL ❧ <a href="https://medium.com/@andrealanterna">medium</a>
-    </footer>
   </div>
+  <footer class="side-end">
+    <ul class="stack" role="list">
+      <li><a href="https://medium.com/@andrealanterna">medium</a></li>
+      <li>&copy; {{ site.year }} AL</li>
+    </ul>
+  </footer>
 </div>
 </body>
 </html>
