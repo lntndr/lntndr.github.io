@@ -3,7 +3,8 @@
   "scripts": {
     "dev": "eleventy --serve --port=8080",
     "build": "eleventy",
-    "validate": "node scripts/validate.mjs"
+    "validate": "node scripts/validate.mjs",
+    "test": "node --test"
   },
   "devDependencies": {
     "@11ty/eleventy": "3.1.8",

@@ -1,0 +1,35 @@
+---
+layout: base.njk
+title: Catalogo orbite
+permalink: /dev/catalogo/
+draft: true
+eleventyExcludeFromCollections: true
+levels:
+  - value: 0.4
+    label: bassa
+  - value: 0.6
+    label: media
+  - value: 0.8
+    label: alta
+---
+<div class="reading">
+  <h1 class="page-title">Catalogo orbite</h1>
+  <p>Le 15 combinazioni di frequenze, ciascuna con ampiezza bassa, media e alta. Pagina visibile solo in sviluppo.</p>
+  <p>{% for row in orbitCatalog %}<a href="#{{ row.id }}">{{ row.label }}</a>{% if not loop.last %} ❧ {% endif %}{% endfor %}</p>
+</div>
+{% for row in orbitCatalog %}
+<section aria-labelledby="{{ row.id }}">
+  <h2 class="year-band" id="{{ row.id }}">{{ row.label }}</h2>
+  <ul class="mosaic" data-rhythm="even" role="list">
+    {% for level in levels %}
+    {% set sample = { title: row.label, body: "catalogo" } %}
+    <li>
+      <article class="cover" data-kind="pattern" data-tone="ink">
+        {{ sample | coverPattern("safeOrbit", { mode: "knot", gap: 20, pair: [row.m, row.k], amount: level.value }) | safe }}
+        <h3 class="cover__meta">{{ row.label }} ❧ {{ level.label }}</h3>
+      </article>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}

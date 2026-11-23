@@ -1,0 +1,41 @@
+---
+layout: base.njk
+title: Guilloche e alternative
+permalink: /dev/guilloche/
+draft: true
+eleventyExcludeFromCollections: true
+engines:
+  - id: weave
+    label: tassellature caotiche
+  - id: banknote
+    label: guilloche e righe
+  - id: guilloche
+    label: guilloche
+  - id: ruled
+    label: righe deformate
+  - id: tiles
+    label: tassellature
+  - id: flow
+    label: linee di flusso
+---
+<div class="reading">
+  <h1 class="page-title">Guilloche e alternative</h1>
+  <p>Sei motori senza selettore e senza legami con l'animazione, sugli stessi testi. Pagina visibile solo in sviluppo.</p>
+  <p>{% for engine in engines %}<a href="#{{ engine.id }}">{{ engine.label }}</a>{% if not loop.last %} ❧ {% endif %}{% endfor %}</p>
+</div>
+{% for engine in engines %}
+<section aria-labelledby="{{ engine.id }}">
+  <h2 class="year-band" id="{{ engine.id }}">{{ engine.label }}</h2>
+  <ul class="mosaic" role="list">
+    {% for sample in patternSamples %}
+    <li>
+      <article class="cover" data-kind="pattern" data-tone="{{ loop.index0 | toneAt }}">
+        {{ sample | coverPattern(engine.id) | safe }}
+        <h3 class="cover__title">{{ sample.title }}</h3>
+        <p class="cover__meta">{{ sample | coverPrint }}</p>
+      </article>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}

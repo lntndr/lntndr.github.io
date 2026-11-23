@@ -1,0 +1,49 @@
+---
+layout: base.njk
+title: Tessere
+permalink: /dev/tessere/
+draft: true
+eleventyExcludeFromCollections: true
+characters:
+  - labirinto
+  - circuito
+  - cesto
+  - cellule
+  - reticolo
+---
+<div class="reading">
+  <h1 class="page-title">Tessere</h1>
+  <p>Tassellature con un carattere dominante scelto dal seme. Pagina visibile solo in sviluppo.</p>
+  <p><a href="#tutte">dal seme</a>{% for character in characters %} ❧ <a href="#{{ character }}">{{ character }}</a>{% endfor %}</p>
+</div>
+<section aria-labelledby="tutte">
+  <h2 class="year-band" id="tutte">dal seme</h2>
+  <ul class="mosaic" role="list">
+    {% for sample in patternSamples %}
+    <li>
+      <article class="cover" data-kind="pattern" data-tone="{{ loop.index0 | toneAt }}">
+        {{ sample | coverPattern("weave") | safe }}
+        <h3 class="cover__title">{{ sample.title }}</h3>
+        <p class="cover__meta">{{ sample | coverPrint }}</p>
+      </article>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+<section aria-labelledby="caratteri">
+  <h2 class="year-band" id="caratteri">i cinque caratteri</h2>
+  {% for character in characters %}
+  <h3 class="year-band" id="{{ character }}">{{ character }}</h3>
+  <ul class="mosaic" role="list">
+    {% for sample in patternSamples | batch(5) | first %}
+    <li>
+      <article class="cover" data-kind="pattern" data-tone="{{ loop.index0 | toneAt }}">
+        {{ sample | coverPattern("weave", { character: character }) | safe }}
+        <h4 class="cover__title">{{ sample.title }}</h4>
+        <p class="cover__meta">{{ sample | coverPrint }}</p>
+      </article>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endfor %}
+</section>

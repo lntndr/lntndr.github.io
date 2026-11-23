@@ -1,4 +1,7 @@
 import { feedPlugin } from "@11ty/eleventy-plugin-rss";
+import { fingerprint } from "./lib/covers/fingerprint.js";
+import { patternFor } from "./lib/covers/pattern.js";
+import { resolveCover } from "./lib/covers/resolve.js";
 import { toneAt } from "./lib/tones.js";
 
 const dateFormatter = new Intl.DateTimeFormat("it-IT", {
@@ -27,6 +30,10 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("dateIt", (date) => dateFormatter.format(date));
   eleventyConfig.addFilter("dateIso", (date) => date.toISOString().slice(0, 10));
   eleventyConfig.addFilter("toneAt", toneAt);
+  eleventyConfig.addFilter("coverPattern", ({ title, body }, name, options) => patternFor(name, title, body, options));
+  eleventyConfig.addFilter("coverKind", resolveCover);
+  eleventyConfig.addFilter("coverDrawing", (post) => patternFor("weave", post.data.title, post.rawInput));
+  eleventyConfig.addFilter("coverPrint", ({ title, body }) => fingerprint(title, body).slice(0, 8));
   eleventyConfig.addFilter("byYear", (posts = []) => {
     const years = new Map();
     for (const post of posts) {

@@ -232,6 +232,19 @@
   .cover__title a::after { content: ""; position: absolute; inset: 0; }
   .cover__meta { margin: 0; font-size: 0.85rem; }
 
+  .cover__pattern {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.38;
+  }
+
+  .cover__pattern path[fill="currentColor"] { opacity: 0.42; }
+  .cover__pattern--echo { opacity: 1; }
+  .cover__rings { opacity: 0.38; }
+  .cover__ground { opacity: 0.2; }
+
   .more { margin: 0; padding: 1rem clamp(1rem, 3vw, 2rem); border-block-start: 1px solid var(--color-ink); }
 
   .year-band {
@@ -302,6 +315,41 @@
 }
 
 @layer exception {
+  .mosaic[data-rhythm="even"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mosaic[data-rhythm="even"] > :nth-child(n) { grid-column: auto; }
+  .mosaic[data-rhythm="even"] .cover[data-kind="pattern"] > .cover__meta { align-self: start; }
+
+  @media (max-width: 40rem) {
+    .mosaic[data-rhythm="even"] { grid-auto-rows: minmax(8rem, auto); }
+  }
+
+  .cover[data-kind="pattern"] {
+    isolation: isolate;
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  /* The drawing sits behind the text, so the title link can still cover the whole tile. */
+  .cover[data-kind="pattern"] > .cover__pattern { z-index: -1; }
+
+  .cover[data-kind="pattern"] > .cover__title,
+  .cover[data-kind="pattern"] > .cover__meta {
+    justify-self: start;
+    max-width: 85%;
+    padding: 0.6rem 0.8rem;
+    background: var(--tone-bg);
+  }
+
+  .cover[data-kind="pattern"]::after {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    box-shadow: inherit;
+    pointer-events: none;
+  }
+
   .cover[data-tone="ink"] { --tone-bg: var(--color-ink); --tone-fg: var(--color-cream); }
   .cover[data-tone="cream"] { --tone-bg: var(--color-cream); --tone-fg: var(--color-ink); }
   .cover[data-tone="paper"] { --tone-bg: var(--color-paper); --tone-fg: var(--color-ink); }
