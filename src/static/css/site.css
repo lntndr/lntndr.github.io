@@ -323,7 +323,7 @@
     .mosaic[data-rhythm="even"] { grid-auto-rows: minmax(8rem, auto); }
   }
 
-  .cover:is([data-kind="pattern"], [data-kind="graphic"]) {
+  .cover:is([data-kind="pattern"], [data-kind="graphic"], [data-kind="photo"]) {
     isolation: isolate;
     gap: 0;
     padding: 0;
@@ -351,7 +351,36 @@
     background: var(--tone-bg);
   }
 
-  .cover:is([data-kind="pattern"], [data-kind="graphic"])::after {
+  .cover[data-kind="photo"] { grid-template-rows: 1fr; }
+
+  .cover__photo {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+  }
+
+  .cover__photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--photo-focus, 50% 50%);
+  }
+
+  .cover__label {
+    display: grid;
+    gap: 0.4rem;
+    max-width: 85%;
+    padding: 0.6rem 0.8rem;
+    background: var(--tone-bg);
+  }
+
+  .cover[data-label^="top"] > .cover__label { align-self: start; }
+  .cover[data-label^="bottom"] > .cover__label { align-self: end; }
+  .cover[data-label$="left"] > .cover__label { justify-self: start; }
+  .cover[data-label$="right"] > .cover__label { justify-self: end; }
+
+  .cover:is([data-kind="pattern"], [data-kind="graphic"], [data-kind="photo"])::after {
     content: "";
     position: absolute;
     z-index: 2;

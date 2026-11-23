@@ -2,8 +2,10 @@ import { feedPlugin } from "@11ty/eleventy-plugin-rss";
 import { fingerprint } from "./lib/covers/fingerprint.js";
 import { graphicCover } from "./lib/covers/graphic.js";
 import { patternFor } from "./lib/covers/pattern.js";
+import { checkMasters, photoCover } from "./lib/covers/photo.js";
 import { resolveCover } from "./lib/covers/resolve.js";
 import { toneAt } from "./lib/tones.js";
+import photoSamples from "./src/_data/photoSamples.js";
 
 const dateFormatter = new Intl.DateTimeFormat("it-IT", {
   day: "numeric",
@@ -16,10 +18,19 @@ export default function (eleventyConfig) {
   // Everything in src/static is published as is at the site root, including
   // the podcast feed at /viaggioinitalia.xml, whose URL must not change.
   eleventyConfig.addPassthroughCopy({ "src/static": "/" });
-  eleventyConfig.addPassthroughCopy({ "src/blog/posts/media": "blog/posts/media" });
-  if (process.env.ELEVENTY_RUN_MODE !== "build" || process.env.INCLUDE_DRAFTS) {
-    eleventyConfig.addPassthroughCopy({ "src/dev/media": "dev/media" });
-  }
+  // Photo masters stay out of the published site: only their generated sizes are served.
+  const publicMedia = { filter: ["**/*.svg", "**/*.webp"] };
+  const showsDrafts = process.env.ELEVENTY_RUN_MODE !== "build" || Boolean(process.env.INCLUDE_DRAFTS);
+  eleventyConfig.addPassthroughCopy({ "src/blog/posts/media": "blog/posts/media" }, publicMedia);
+  if (showsDrafts) eleventyConfig.addPassthroughCopy({ "src/dev/media": "dev/media" }, publicMedia);
+  eleventyConfig.on("eleventy.before", () => checkMasters(["src/blog/posts/media", "src/dev/media"]));
+
+  const photoCovers = new Map();
+  const photoKey = (inputPath, title) => `${inputPath}\n${title}`;
+  const preparePhoto = async (data, inputPath) => {
+    const cover = await photoCover(data, inputPath, eleventyConfig.directories.output);
+    photoCovers.set(photoKey(inputPath, data.title), cover);
+  };
 
   // Drafts appear with `npm run dev` and are left out of `npm run build`.
   eleventyConfig.addPreprocessor("drafts", "*", (data) => {
@@ -28,9 +39,16 @@ export default function (eleventyConfig) {
     }
   });
 
-  eleventyConfig.addCollection("posts", (api) =>
-    api.getFilteredByGlob("src/blog/posts/*.md").reverse(),
-  );
+  eleventyConfig.addCollection("posts", async (api) => {
+    const posts = api.getFilteredByGlob("src/blog/posts/*.md").reverse();
+    for (const post of posts) {
+      if (resolveCover(post.data) === "photo") await preparePhoto(post.data, post.inputPath);
+    }
+    if (showsDrafts) {
+      for (const sample of photoSamples) await preparePhoto(sample, "./src/dev/fotografia.njk");
+    }
+    return posts;
+  });
 
   eleventyConfig.addFilter("dateIt", (date) => dateFormatter.format(date));
   eleventyConfig.addFilter("dateIso", (date) => date.toISOString().slice(0, 10));
@@ -39,6 +57,7 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("coverKind", resolveCover);
   eleventyConfig.addFilter("coverDrawing", (post) => patternFor("weave", post.data.title, post.rawInput));
   eleventyConfig.addFilter("coverGraphic", (post) => graphicCover(post.data, post.inputPath));
+  eleventyConfig.addFilter("coverPhoto", (post) => photoCovers.get(photoKey(post.inputPath, post.data.title)));
   eleventyConfig.addFilter("coverPrint", ({ title, body }) => fingerprint(title, body).slice(0, 8));
   eleventyConfig.addFilter("byYear", (posts = []) => {
     const years = new Map();

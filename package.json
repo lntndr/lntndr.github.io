@@ -4,11 +4,14 @@
     "dev": "eleventy --serve --port=8080",
     "build": "eleventy",
     "validate": "node scripts/validate.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "photo:prepare": "node scripts/prepare-photo.mjs"
   },
   "devDependencies": {
     "@11ty/eleventy": "3.1.8",
+    "@11ty/eleventy-img": "7.1.1",
     "@11ty/eleventy-plugin-rss": "3.1.0",
+    "sharp": "0.35.5",
     "vnu-jar": "26.11.20"
   },
   "type": "module",

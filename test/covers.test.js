@@ -1,8 +1,13 @@
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
+import sharp from "sharp";
 import { fingerprint, normalizeWords } from "../lib/covers/fingerprint.js";
 import { contrast, CREAM, INK, readableText } from "../lib/covers/contrast.js";
 import { graphicCover, inlineSvg } from "../lib/covers/graphic.js";
+import { checkMasters, masterProblems, parsePhoto } from "../lib/covers/photo.js";
 import { GENERATORS, patternFor } from "../lib/covers/pattern.js";
 import { createRandom } from "../lib/covers/fingerprint.js";
 import { fitMother, MOTHERS } from "../lib/covers/patterns/echo.js";
@@ -479,4 +484,31 @@ test("graphic covers require a color, a media folder and a supported file", () =
   assert.throws(() => graphicCover({ ...valid, color: "#8f7f66" }, input), /non è leggibile/);
   assert.throws(() => graphicCover({ ...valid, graphic: "./media/manca.svg" }, input), /non trovato/);
   assert.throws(() => graphicCover({ ...valid, graphic: "../../package.json" }, input), /cartella media/);
+});
+
+test("photo settings need a description and valid focus and corner", () => {
+  const photo = { src: "./media/a.jpg", alt: "Una foto" };
+  assert.deepEqual(parsePhoto({ title: "T", photo }), { src: photo.src, alt: photo.alt, focus: "50% 50%", label: "bottom-left" });
+  assert.throws(() => parsePhoto({ title: "T", photo: { src: photo.src } }), /descrizione/);
+  assert.throws(() => parsePhoto({ title: "T", photo: { ...photo, alt: "  " } }), /descrizione/);
+  assert.throws(() => parsePhoto({ title: "T", photo: { ...photo, focus: "120% 10%" } }), /punto focale/);
+  assert.throws(() => parsePhoto({ title: "T", photo: { ...photo, label: "center" } }), /etichetta/);
+  assert.throws(() => parsePhoto({ title: "T", photo: { ...photo, src: "./media/a.gif" } }), /JPEG o PNG/);
+});
+
+test("masters with personal metadata or oversized sides stop the build", async () => {
+  const folder = mkdtempSync(join(tmpdir(), "covers-"));
+  try {
+    const base = { create: { width: 40, height: 30, channels: 3, background: "#336699" } };
+    const clean = join(folder, "pulita.jpg");
+    await sharp(base).jpeg().toFile(clean);
+    assert.deepEqual(await masterProblems(clean), []);
+    await checkMasters([folder]);
+    const located = join(folder, "gps.jpg");
+    await sharp(base).withExif({ IFD3: { GPSLatitudeRef: "N", GPSLatitude: "45/1 28/1 0/1" } }).jpeg().toFile(located);
+    assert.ok((await masterProblems(located)).includes("dati EXIF"));
+    await assert.rejects(checkMasters([folder]), /gps\.jpg: dati EXIF/);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
 });
