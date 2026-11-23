@@ -1,5 +1,6 @@
 import { feedPlugin } from "@11ty/eleventy-plugin-rss";
 import { fingerprint } from "./lib/covers/fingerprint.js";
+import { graphicCover } from "./lib/covers/graphic.js";
 import { patternFor } from "./lib/covers/pattern.js";
 import { resolveCover } from "./lib/covers/resolve.js";
 import { toneAt } from "./lib/tones.js";
@@ -15,6 +16,10 @@ export default function (eleventyConfig) {
   // Everything in src/static is published as is at the site root, including
   // the podcast feed at /viaggioinitalia.xml, whose URL must not change.
   eleventyConfig.addPassthroughCopy({ "src/static": "/" });
+  eleventyConfig.addPassthroughCopy({ "src/blog/posts/media": "blog/posts/media" });
+  if (process.env.ELEVENTY_RUN_MODE !== "build" || process.env.INCLUDE_DRAFTS) {
+    eleventyConfig.addPassthroughCopy({ "src/dev/media": "dev/media" });
+  }
 
   // Drafts appear with `npm run dev` and are left out of `npm run build`.
   eleventyConfig.addPreprocessor("drafts", "*", (data) => {
@@ -33,6 +38,7 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("coverPattern", ({ title, body }, name, options) => patternFor(name, title, body, options));
   eleventyConfig.addFilter("coverKind", resolveCover);
   eleventyConfig.addFilter("coverDrawing", (post) => patternFor("weave", post.data.title, post.rawInput));
+  eleventyConfig.addFilter("coverGraphic", (post) => graphicCover(post.data, post.inputPath));
   eleventyConfig.addFilter("coverPrint", ({ title, body }) => fingerprint(title, body).slice(0, 8));
   eleventyConfig.addFilter("byYear", (posts = []) => {
     const years = new Map();

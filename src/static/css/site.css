@@ -323,7 +323,7 @@
     .mosaic[data-rhythm="even"] { grid-auto-rows: minmax(8rem, auto); }
   }
 
-  .cover[data-kind="pattern"] {
+  .cover:is([data-kind="pattern"], [data-kind="graphic"]) {
     isolation: isolate;
     gap: 0;
     padding: 0;
@@ -333,15 +333,25 @@
   /* The drawing sits behind the text, so the title link can still cover the whole tile. */
   .cover[data-kind="pattern"] > .cover__pattern { z-index: -1; }
 
-  .cover[data-kind="pattern"] > .cover__title,
-  .cover[data-kind="pattern"] > .cover__meta {
+  .cover[data-kind="graphic"] > .cover__graphic {
+    position: absolute;
+    z-index: -1;
+    inset-block-end: 0;
+    inset-inline: 0;
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .cover:is([data-kind="pattern"], [data-kind="graphic"]) > .cover__title,
+  .cover:is([data-kind="pattern"], [data-kind="graphic"]) > .cover__meta {
     justify-self: start;
     max-width: 85%;
     padding: 0.6rem 0.8rem;
     background: var(--tone-bg);
   }
 
-  .cover[data-kind="pattern"]::after {
+  .cover:is([data-kind="pattern"], [data-kind="graphic"])::after {
     content: "";
     position: absolute;
     z-index: 2;

@@ -1,0 +1,26 @@
+---
+layout: base.njk
+title: Grafica
+permalink: /dev/grafica/
+draft: true
+eleventyExcludeFromCollections: true
+samples:
+  - { title: "Colline su blu", graphic: ./media/colline.svg, color: "#1b98e0" }
+  - { title: "Segni su rosso", graphic: ./media/segni.svg, color: "#c23b22" }
+  - { title: "Fogli su verde scuro", graphic: ./media/fogli.svg, color: "#1f5c45", alt: "Due foglie disegnate al tratto" }
+  - { title: "Colline su giallo", graphic: ./media/colline.svg, color: "#f2c14e" }
+  - { title: "Archi in WebP su crema", graphic: ./media/archi.webp, color: "#feedc6" }
+  - { title: "Un titolo volutamente lungo sopra una grafica trasparente", graphic: ./media/segni.svg, color: "#2f2920" }
+  - { title: "Fogli su rosa", graphic: ./media/fogli.svg, color: "#f4b6c2" }
+  - { title: "Archi in WebP su blu", graphic: ./media/archi.webp, color: "#1b98e0" }
+---
+<div class="reading">
+  <h1 class="page-title">Grafica</h1>
+  <p>Immagini trasparenti ancorate in basso, con colore libero per post. Pagina visibile solo in sviluppo.</p>
+</div>
+<ul class="mosaic" role="list">
+  {% for sample in samples %}
+  {% set post = { url: "#", date: page.date, inputPath: "./src/dev/grafica.njk", data: sample } %}
+  <li>{% include "cover.njk" %}</li>
+  {% endfor %}
+</ul>

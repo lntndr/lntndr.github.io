@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { fingerprint, normalizeWords } from "../lib/covers/fingerprint.js";
+import { contrast, CREAM, INK, readableText } from "../lib/covers/contrast.js";
+import { graphicCover, inlineSvg } from "../lib/covers/graphic.js";
 import { GENERATORS, patternFor } from "../lib/covers/pattern.js";
 import { createRandom } from "../lib/covers/fingerprint.js";
 import { fitMother, MOTHERS } from "../lib/covers/patterns/echo.js";
@@ -443,3 +445,38 @@ for (const name of Object.keys(GENERATORS)) {
     for (let i = 0; i < 100; i++) assert.doesNotMatch(patternFor(name, `prova ${i}`, body), /NaN|undefined|Infinity/);
   });
 }
+
+test("text color is the most readable one, and unreadable colors stop the build", () => {
+  assert.equal(readableText("#1b98e0"), INK);
+  assert.equal(readableText("#2f2920"), CREAM);
+  assert.ok(contrast("#000", "#fff") > 20.9);
+  assert.throws(() => readableText("#8f7f66"), /non è leggibile/);
+  assert.throws(() => readableText("blu"), /Colore non valido/);
+});
+
+test("inlined SVGs inherit color, stay private and refuse active content", () => {
+  const source = '<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="10" height="10" viewBox="0 0 10 10"><defs><path id="a" d="M0 0"/></defs><use xlink:href="#a" fill="url(#a)"/></svg>';
+  const html = inlineSvg(source, { scope: "s1" });
+  assert.match(html, /^<svg class="cover__graphic" viewBox="0 0 10 10" aria-hidden="true">/);
+  assert.match(html, /id="s1-a"/);
+  assert.match(html, /href="#s1-a"/);
+  assert.match(html, /url\(#s1-a\)/);
+  assert.doesNotMatch(html, /xlink|width="10"/);
+  assert.match(inlineSvg(source, { scope: "s", alt: 'Un "segno"' }), /role="img" aria-label="Un &quot;segno&quot;"/);
+  assert.throws(() => inlineSvg('<svg viewBox="0 0 1 1"><script>x</script></svg>', { scope: "s" }), /script/);
+  assert.throws(() => inlineSvg('<svg viewBox="0 0 1 1" onload="x()"></svg>', { scope: "s" }), /script/);
+  assert.throws(() => inlineSvg("<svg></svg>", { scope: "s" }), /viewBox/);
+});
+
+test("graphic covers require a color, a media folder and a supported file", () => {
+  const input = "./src/dev/grafica.njk";
+  const valid = { title: "Prova", graphic: "./media/colline.svg", color: "#1b98e0" };
+  const cover = graphicCover(valid, input);
+  assert.equal(cover.text, INK);
+  assert.match(cover.html, /class="cover__graphic"/);
+  assert.match(graphicCover({ ...valid, graphic: "./media/archi.webp", alt: "Archi" }, input).html, /src="\/dev\/media\/archi\.webp" alt="Archi"/);
+  assert.throws(() => graphicCover({ ...valid, color: undefined }, input), /richiede un colore/);
+  assert.throws(() => graphicCover({ ...valid, color: "#8f7f66" }, input), /non è leggibile/);
+  assert.throws(() => graphicCover({ ...valid, graphic: "./media/manca.svg" }, input), /non trovato/);
+  assert.throws(() => graphicCover({ ...valid, graphic: "../../package.json" }, input), /cartella media/);
+});
