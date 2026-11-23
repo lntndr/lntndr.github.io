@@ -1,0 +1,7 @@
+#!/bin/sh
+# Stops commits of images that carry EXIF, GPS or other personal metadata.
+if ! command -v node >/dev/null 2>&1; then
+  echo "Controllo immagini non eseguito: node non trovato. Commit bloccato." >&2
+  exit 1
+fi
+exec node scripts/check-staged-images.mjs
