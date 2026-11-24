@@ -5,12 +5,14 @@
     "build": "eleventy",
     "validate": "node scripts/validate.mjs",
     "test": "node --test",
-    "photo:prepare": "node scripts/prepare-photo.mjs"
+    "photo:prepare": "node scripts/prepare-photo.mjs",
+    "a11y": "node scripts/a11y.mjs"
   },
   "devDependencies": {
     "@11ty/eleventy": "3.1.8",
     "@11ty/eleventy-img": "7.1.1",
     "@11ty/eleventy-plugin-rss": "3.1.0",
+    "axe-core": "4.14.1",
     "sharp": "0.35.5",
     "vnu-jar": "26.11.20"
   },
