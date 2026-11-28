@@ -362,6 +362,34 @@
       border-block-start: 1px solid var(--color-ink);
     }
   }
+  /* Notes: a number in the text and a list at the end. On wide screens see the side notes below. */
+  .note-ref { font-size: 0.7em; line-height: 0; }
+  .note-ref a { padding-inline: 0.1em; font-weight: 700; text-decoration: none; }
+  .note-ref__num, .sidenote__num { font-weight: 900; }
+  .notes { margin-block-start: 2.4em; font-size: 1rem; }
+  .notes__list { margin: 0; padding-inline-start: 1.5em; }
+  .notes__list li { margin-block-end: 0.5em; }
+  .notes__list p { margin: 0; }
+  .notes__back { text-decoration: none; }
+  .notes__list li:target { background: var(--color-paper); }
+
+  /* 87rem: the space right of the column (0.382 of what is left) fits an 11rem note and its gap. */
+  @media (min-width: 87rem) {
+    .note-ref__link, .notes { display: none; }
+    .note-ref__num[hidden] { display: inline; }
+
+    .sidenote[hidden] {
+      position: relative;
+      display: block;
+      float: right;
+      clear: right;
+      width: 11rem;
+      margin-inline-end: -12.5rem;
+      font-size: 0.9rem;
+      line-height: 1.35;
+    }
+  }
+
   .prose blockquote { margin: 0 0 1em; padding-inline-start: 1rem; border-inline-start: 3px solid var(--color-blue); font-style: italic; }
   .prose img { display: block; max-width: 100%; height: auto; }
 
