@@ -338,15 +338,24 @@
   .prose h2[id] { scroll-margin-block-start: 1.5rem; }
   .prose h2 { margin: 1.6em 0 0.4em; font-size: 1.625rem; font-weight: 900; line-height: 1.1; }
 
-  /* With room on the left, the heading text hangs outside the column and a rule marks the section inside it.
-     74rem: the page column (viewport minus rail and side) has at least 54rem, so the hang fits in the left margin. */
+  /* The margin column: on wide screens the space left of the reading column holds section headings and side notes.
+     74rem: the page column (viewport minus rail and side) has at least 54rem, so 0.618 of its free space fits a 9rem column
+     and its gap. The column widens with the window, up to 15rem. 3.5rem keeps clear of the gap and the rail border. */
   @media (min-width: 74rem) {
+    .prose {
+      --margin-gap: 1.5rem;
+      --margin-col: clamp(9rem, (100vw - 54rem) * 0.618 - 3.5rem, 15rem);
+      --margin-pull: calc(-1 * (var(--margin-col) + var(--margin-gap)));
+    }
+
+    /* Contains the last side notes, so they never run past the end of the post. */
+    .prose::after { content: ""; display: block; clear: both; }
+
     .prose h2 {
-      --hang: 9rem;
-      --hang-gap: 1.5rem;
       position: relative;
-      width: var(--hang);
-      margin: 2.4em 0 0.8em calc(-1 * (var(--hang) + var(--hang-gap)));
+      clear: left;
+      width: var(--margin-col);
+      margin: 2.4em 0 0.8em var(--margin-pull);
       font-size: 1.25rem;
       text-align: end;
       text-wrap: balance;
@@ -357,11 +366,36 @@
       content: "";
       position: absolute;
       inset-block-end: 0.3em;
-      inset-inline-start: calc(100% + var(--hang-gap));
+      inset-inline-start: calc(100% + var(--margin-gap));
       width: var(--reading-measure);
       border-block-start: 1px solid var(--color-ink);
     }
+
+    .note-ref__link, .notes { display: none; }
+    .note-ref__num[hidden] { display: inline; }
+
+    /* A note hangs beside its line; a later note waits below the one before it.
+       --indent cancels the inset of blockquotes and lists, so every note lines up with the headings. */
+    .sidenote[hidden] {
+      position: relative;
+      display: block;
+      float: left;
+      clear: left;
+      width: var(--margin-col);
+      margin: 0.25rem 0 0.75rem calc(var(--margin-pull) - var(--indent, 0px));
+      font-size: 0.9rem;
+      font-style: normal;
+      line-height: 1.35;
+      text-align: end;
+      overflow-wrap: anywhere;
+    }
+
+    .prose blockquote .sidenote { --indent: calc(1rem + 3px); }
+    .prose li .sidenote { --indent: var(--list-indent); }
+    .prose li li .sidenote { --indent: calc(2 * var(--list-indent)); }
+    .prose li li li .sidenote { --indent: calc(3 * var(--list-indent)); }
   }
+
   /* Notes: a number in the text and a list at the end. On wide screens see the side notes below. */
   .note-ref { font-size: 0.7em; line-height: 0; }
   .note-ref a { padding-inline: 0.1em; font-weight: 700; text-decoration: none; }
@@ -373,23 +407,7 @@
   .notes__back { text-decoration: none; }
   .notes__list li:target { background: var(--color-paper); }
 
-  /* 87rem: the space right of the column (0.382 of what is left) fits an 11rem note and its gap. */
-  @media (min-width: 87rem) {
-    .note-ref__link, .notes { display: none; }
-    .note-ref__num[hidden] { display: inline; }
-
-    .sidenote[hidden] {
-      position: relative;
-      display: block;
-      float: right;
-      clear: right;
-      width: 11rem;
-      margin-inline-end: -12.5rem;
-      font-size: 0.9rem;
-      line-height: 1.35;
-    }
-  }
-
+  .prose :is(ul, ol) { --list-indent: 1.75rem; margin: 0 0 1em; padding-inline-start: var(--list-indent); }
   .prose blockquote { margin: 0 0 1em; padding-inline-start: 1rem; border-inline-start: 3px solid var(--color-blue); font-style: italic; }
   .prose img { display: block; max-width: 100%; height: auto; }
 

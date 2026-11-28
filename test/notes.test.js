@@ -34,3 +34,8 @@ test("the notes heading stays out of the section index", () => {
 test("text without notes is unchanged", () => {
   assert.equal(render("Solo testo."), "<p>Solo testo.</p>\n");
 });
+
+test("an inline note gets a side note too", () => {
+  const html = render("Testo.^[Nota scritta nel testo.]\n");
+  assert.match(html, /<span class="sidenote" hidden>.*Nota scritta nel testo\.<\/span>/);
+});
