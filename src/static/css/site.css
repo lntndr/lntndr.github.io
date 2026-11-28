@@ -120,7 +120,19 @@
       --margin-col: clamp(9rem, (100vw - 54rem) * 0.618 - 3.5rem, 15rem);
       --margin-pull: calc(-1 * (var(--margin-col) + var(--margin-gap)));
     }
+
+    /* "::: largo": as wide as the reading column and the margin column together, clear of the notes above. */
+    .wide { clear: left; width: calc(100% - var(--margin-pull)); margin-inline-start: var(--margin-pull); }
   }
+
+  /* Inside a wide block or a margin note there is no margin left for a caption, so it stays under its image. */
+  :is(.wide, .margin-note) {
+    --figure-display: flex;
+    --caption-float: none;
+    --caption-width: auto;
+    --caption-margin: 0.4em 0 0;
+  }
+  .wide { --caption-align: start; }
 
   .mosaic {
     display: grid;
@@ -351,6 +363,9 @@
   }
 
   .page-title a { font-weight: inherit; text-decoration: none; }
+
+  /* Subtitle of a post (front matter "subtitle"), under the title in the same hgroup. */
+  .page-subtitle { margin: -0.75rem 0 1.75rem; font-size: 1.5rem; font-style: italic; line-height: 1.25; text-wrap: balance; }
   .reading__meta { margin: 0 0 0.4rem; font-size: 0.95rem; }
 
   /* Prose: the body of a post and the elements Markdown writes into it. */
@@ -419,6 +434,13 @@
 
   .table-scroll { margin: 0 0 1em; overflow-x: auto; }
 
+  /* Margin note: below 78rem a small aside in the text, set off by a thin rule; on wide screens, in the margin column. */
+  .margin-note { margin: 0 0 1em; padding-inline-start: 1rem; border-inline-start: 1px solid var(--color-ink); font-size: 0.9rem; line-height: 1.35; }
+  .margin-note p { margin: 0 0 0.5em; }
+  .margin-note > :last-child { margin-block-end: 0; }
+  /* Margin figures are small by nature: in the text too they keep the size they would have in the margin. */
+  .margin-note img { max-width: min(100%, 15rem); }
+
   /* Notes: a number in the text and a list at the end; on wide screens a side note in the margin column instead
      (which of the two shows is an exception, see the exception layer). */
   .note-ref { font-size: 0.7em; line-height: 0; }
@@ -454,14 +476,27 @@
     .prose li li .sidenote { --indent: calc(2 * var(--list-indent)); }
     .prose li li li .sidenote { --indent: calc(3 * var(--list-indent)); }
 
-    .figure { display: block; }
+    .figure { display: var(--figure-display, block); }
     .figure > figcaption {
+      float: var(--caption-float, left);
+      clear: left;
+      width: var(--caption-width, var(--margin-col));
+      margin: var(--caption-margin, 0 0 0.75rem var(--margin-pull));
+      text-align: var(--caption-align, end);
+    }
+
+    /* "::: margine": a note without a number, or a small figure, beside the paragraph that follows it. */
+    .margin-note {
       float: left;
       clear: left;
       width: var(--margin-col);
-      margin: 0 0 0.75rem var(--margin-pull);
+      margin: 0.25rem 0 0.75rem var(--margin-pull);
+      padding: 0;
+      border: 0;
       text-align: end;
     }
+
+    .margin-note img { margin-inline-start: auto; }
   }
 
   /* Narrow columns hold few words per line, so hyphenation evens out the ragged edge. */
