@@ -158,7 +158,8 @@ try {
       for (const rule of found.violations) note(violations, url, width, rule);
       for (const rule of found.incomplete) {
         // These contrast cases are the ones TEXT_CHECK measures directly.
-        const nodes = rule.id !== "color-contrast" ? rule.nodes : rule.nodes.filter((node) => !["bgOverlap", "nonBmp"].includes(node.any[0]?.data?.messageKey));
+        // elmPartiallyObscured: text clipped by a scrolling region (a wide table); TEXT_CHECK still measures it.
+        const nodes = rule.id !== "color-contrast" ? rule.nodes : rule.nodes.filter((node) => !["bgOverlap", "nonBmp", "elmPartiallyObscured"].includes(node.any[0]?.data?.messageKey));
         if (nodes.length) note(review, url, width, { ...rule, nodes });
       }
       const text = await send("Runtime.evaluate", { expression: TEXT_CHECK, returnByValue: true });
