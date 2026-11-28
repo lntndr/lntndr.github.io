@@ -1,4 +1,4 @@
-// Builds the site with drafts and runs axe on every page in headless Chrome, at three widths.
+// Builds the site with drafts and runs axe on every page in headless Chrome, at three widths, in the light and dark schemes.
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { createServer } from "node:http";
@@ -7,6 +7,7 @@ import { extname, join, normalize, relative, sep } from "node:path";
 
 const output = ".cache/a11y-site";
 const WIDTHS = [[1440, 900, false], [768, 1024, false], [390, 844, true]];
+const SCHEMES = [["light", "chiaro"], ["dark", "scuro"]];
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml",
@@ -137,37 +138,42 @@ try {
   const review = new Map();
   const textFailures = new Set();
   let textChecked = 0;
-  const note = (store, url, width, rule) => {
-    const entry = store.get(rule.id) ?? { help: rule.help, impact: rule.impact, pages: new Set(), examples: new Set(), nodes: 0 };
+  const note = (store, url, where, scheme, rule) => {
+    const entry = store.get(rule.id) ?? { help: rule.help, impact: rule.impact, pages: new Set(), schemes: new Set(), examples: new Set(), nodes: 0 };
     entry.pages.add(url);
+    entry.schemes.add(scheme);
     entry.nodes += rule.nodes.length;
-    for (const node of rule.nodes.slice(0, 2)) if (entry.examples.size < 3) entry.examples.add(`${url} @${width}: ${node.target.join(" ")}`);
+    for (const node of rule.nodes.slice(0, 2)) if (entry.examples.size < 3) entry.examples.add(`${url} ${where}: ${node.target.join(" ")}`);
     store.set(rule.id, entry);
   };
-  for (const [width, height, mobile] of WIDTHS) {
-    await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile });
-    for (const url of urls) {
-      const ready = new Promise((done) => (loaded = done));
-      await send("Page.navigate", { url: base + url });
-      await Promise.race([ready, wait(5000)]);
-      await send("Runtime.evaluate", { expression: axeSource });
-      const expression = `axe.run(document, { runOnly: { type: "tag", values: ${JSON.stringify(TAGS)} }, resultTypes: ["violations", "incomplete"] }).then((r) => JSON.stringify({ violations: r.violations, incomplete: r.incomplete }))`;
-      const { result } = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
-      if (result.exceptionDetails) throw new Error(`${url}: ${result.exceptionDetails.exception?.description}`);
-      const found = JSON.parse(result.result.value);
-      for (const rule of found.violations) note(violations, url, width, rule);
-      for (const rule of found.incomplete) {
-        // These contrast cases are the ones TEXT_CHECK measures directly.
-        // elmPartiallyObscured: text clipped by a scrolling region (a wide table); shortTextContent: a single character,
-        // such as a figure in a table cell. TEXT_CHECK still measures both.
-        const nodes = rule.id !== "color-contrast" ? rule.nodes : rule.nodes.filter((node) => !["bgOverlap", "nonBmp", "elmPartiallyObscured", "shortTextContent"].includes(node.any[0]?.data?.messageKey));
-        if (nodes.length) note(review, url, width, { ...rule, nodes });
+  for (const [scheme, schemeName] of SCHEMES) {
+    await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });
+    for (const [width, height, mobile] of WIDTHS) {
+      await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile });
+      const where = `@${width} [${schemeName}]`;
+      for (const url of urls) {
+        const ready = new Promise((done) => (loaded = done));
+        await send("Page.navigate", { url: base + url });
+        await Promise.race([ready, wait(5000)]);
+        await send("Runtime.evaluate", { expression: axeSource });
+        const expression = `axe.run(document, { runOnly: { type: "tag", values: ${JSON.stringify(TAGS)} }, resultTypes: ["violations", "incomplete"] }).then((r) => JSON.stringify({ violations: r.violations, incomplete: r.incomplete }))`;
+        const { result } = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
+        if (result.exceptionDetails) throw new Error(`${url}: ${result.exceptionDetails.exception?.description}`);
+        const found = JSON.parse(result.result.value);
+        for (const rule of found.violations) note(violations, url, where, schemeName, rule);
+        for (const rule of found.incomplete) {
+          // These contrast cases are the ones TEXT_CHECK measures directly.
+          // elmPartiallyObscured: text clipped by a scrolling region (a wide table); shortTextContent: a single character,
+          // such as a figure in a table cell. TEXT_CHECK still measures both.
+          const nodes = rule.id !== "color-contrast" ? rule.nodes : rule.nodes.filter((node) => !["bgOverlap", "nonBmp", "elmPartiallyObscured", "shortTextContent"].includes(node.any[0]?.data?.messageKey));
+          if (nodes.length) note(review, url, where, schemeName, { ...rule, nodes });
+        }
+        const text = await send("Runtime.evaluate", { expression: TEXT_CHECK, returnByValue: true });
+        if (text.result.exceptionDetails) throw new Error(`${url}: controllo del testo non riuscito`);
+        const measured = JSON.parse(text.result.result.value);
+        textChecked += measured.checked;
+        for (const failure of measured.failures) textFailures.add(`${url} ${where}: ${failure}`);
       }
-      const text = await send("Runtime.evaluate", { expression: TEXT_CHECK, returnByValue: true });
-      if (text.result.exceptionDetails) throw new Error(`${url}: controllo del testo non riuscito`);
-      const measured = JSON.parse(text.result.result.value);
-      textChecked += measured.checked;
-      for (const failure of measured.failures) textFailures.add(`${url} @${width}: ${failure}`);
     }
   }
   socket.close();
@@ -175,7 +181,7 @@ try {
   const print = (title, store) => {
     console.log(`\n${title}: ${store.size}`);
     for (const [rule, entry] of store) {
-      console.log(`- ${rule} [${entry.impact ?? "n/d"}] ${entry.help}: ${entry.nodes} elementi, ${entry.pages.size} pagine`);
+      console.log(`- ${rule} [${entry.impact ?? "n/d"}] ${entry.help}: ${entry.nodes} elementi, ${entry.pages.size} pagine, schema ${[...entry.schemes].join(" e ")}`);
       for (const example of entry.examples) console.log(`    ${example}`);
     }
   };
@@ -183,7 +189,7 @@ try {
   print("Errori", violations);
   console.log(`\nContrasto del testo: ${textChecked} elementi, ${textFailures.size} errori`);
   for (const failure of [...textFailures].slice(0, 20)) console.log(`- ${failure}`);
-  console.log(`\naxe: ${urls.length} pagine a ${WIDTHS.length} larghezze.`);
+  console.log(`\naxe: ${urls.length} pagine a ${WIDTHS.length} larghezze, schema ${SCHEMES.map(([, name]) => name).join(" e ")}.`);
   if (violations.size || textFailures.size) exitCode = 1;
 } finally {
   chrome.kill();
