@@ -49,16 +49,22 @@
     --color-night: #1f1a14;
     --color-night-paper: #383026;
     --color-night-ink: #ecdcbc;
-    --color-night-rule: #9a8a70;
+    /* Burnt umber: at night the ink tile stays dark, in a warmer shade apart from the ground and the paper tile. */
+    --color-night-umber: #5a3524;
 
     /* Roles: blocks use these, never the palette above, so the scheme is decided here only. */
     --color-text: var(--color-ink);
     --color-ground: var(--color-cream);
     --color-surface: var(--color-paper);
-    --color-rule: var(--color-ink);
+    /* Thin rules are the text colour at 55% over the ground, in both schemes: lighter than the text,
+       still 3:1 on the ground (3.3 light, 4.8 dark), which is where every rule sits. */
+    --color-rule: color-mix(in srgb, var(--color-text) 55%, var(--color-ground));
     --color-accent: var(--color-blue);
     --color-on-accent: var(--color-ink);
+    --color-tile-ink: var(--color-text);
+    --color-on-tile-ink: var(--color-ground);
     --color-image-ground: transparent;
+    --photo-opacity: 1;
 
     --rail-size: 10rem;
     --side-size: 10rem;
@@ -66,16 +72,18 @@
     color-scheme: light;
   }
 
-  /* Follows the system setting. Thin rules are dimmed: at full strength they glare on a dark ground.
-     Images get a paper ground, so drawings in black on a transparent ground stay visible; photos cover it. */
+  /* Follows the system setting. Images get a paper ground, so drawings in black on a transparent ground stay visible;
+     photos cover it, and are dimmed to 80% so they do not glare at night. */
   @media (prefers-color-scheme: dark) {
     :root {
       --color-text: var(--color-night-ink);
       --color-ground: var(--color-night);
       --color-surface: var(--color-night-paper);
-      --color-rule: var(--color-night-rule);
       --color-on-accent: var(--color-night);
+      --color-tile-ink: var(--color-night-umber);
+      --color-on-tile-ink: var(--color-night-ink);
       --color-image-ground: var(--color-paper);
+      --photo-opacity: 0.8;
       color-scheme: dark;
     }
 
@@ -411,6 +419,8 @@
   .prose :is(ul, ol) { --list-indent: 1.75rem; margin: 0 0 1em; padding-inline-start: var(--list-indent); }
   .prose blockquote { margin: 0 0 1em; padding-inline-start: 1rem; border-inline-start: 3px solid var(--color-accent); font-style: italic; }
   .prose img { display: block; max-width: 100%; height: auto; background: var(--color-image-ground); }
+  /* Photographs (raster files) are dimmed at night like the cover photos, over the page ground; drawings keep full strength. */
+  .prose img:is([src$=".jpg"], [src$=".jpeg"], [src$=".webp"], [src$=".avif"]) { background: none; opacity: var(--photo-opacity); }
 
   /* A section break without a heading: a lozenge in space, then the first line in small capitals. */
   .prose hr { margin: 2em 0; border: 0; text-align: center; }
@@ -626,10 +636,12 @@
 
   .cover[data-kind="photo"] { grid-template-rows: 1fr; }
 
+  /* The ground under a photo is the page ground, so a dimmed photo darkens evenly instead of taking the tile's tone. */
   .cover__photo {
     position: absolute;
     z-index: -1;
     inset: 0;
+    background: var(--color-ground);
   }
 
   .cover__photo img {
@@ -638,6 +650,7 @@
     height: 100%;
     object-fit: cover;
     object-position: var(--photo-focus, 50% 50%);
+    opacity: var(--photo-opacity);
   }
 
   .cover__label {
@@ -662,7 +675,7 @@
     pointer-events: none;
   }
 
-  .cover[data-tone="ink"] { --tone-bg: var(--color-text); --tone-fg: var(--color-ground); }
+  .cover[data-tone="ink"] { --tone-bg: var(--color-tile-ink); --tone-fg: var(--color-on-tile-ink); }
   .cover[data-tone="cream"] { --tone-bg: var(--color-ground); --tone-fg: var(--color-text); }
   .cover[data-tone="paper"] { --tone-bg: var(--color-surface); --tone-fg: var(--color-text); }
   .cover[data-tone="blue"] { --tone-bg: var(--color-accent); --tone-fg: var(--color-on-accent); }

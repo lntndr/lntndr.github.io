@@ -9,9 +9,19 @@ const css = readFileSync(new URL("../src/static/css/site.css", import.meta.url),
 const declarations = (block) => Object.fromEntries([...block.matchAll(/(--color-[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]));
 const light = declarations(css.match(/@layer global \{\s*:root \{([^}]*)\}/)[1]);
 const dark = { ...light, ...declarations(css.match(/@media \(prefers-color-scheme: dark\) \{\s*:root \{([^}]*)\}/)[1]) };
+const hex = (rgb) => `#${rgb.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
+const channels = (color) => color.slice(1).match(/../g).map((h) => parseInt(h, 16));
+// Resolves var() references and color-mix(in srgb, A N%, B), the two forms the tokens use.
 const resolve = (tokens, value) => {
   const ref = value.match(/^var\((--[\w-]+)\)$/);
-  return ref ? resolve(tokens, tokens[ref[1]]) : value;
+  if (ref) return resolve(tokens, tokens[ref[1]]);
+  const mix = value.match(/^color-mix\(in srgb, (var\(--[\w-]+\)) (\d+)%, (var\(--[\w-]+\))\)$/);
+  if (mix) {
+    const [a, b] = [mix[1], mix[3]].map((v) => channels(resolve(tokens, v)));
+    const t = Number(mix[2]) / 100;
+    return hex(a.map((v, i) => v * t + b[i] * (1 - t)));
+  }
+  return value;
 };
 const SCHEMES = { light, dark };
 const ratio = (tokens, a, b) => contrast(resolve(tokens, tokens[a]), resolve(tokens, tokens[b]));
@@ -21,17 +31,16 @@ for (const [scheme, tokens] of Object.entries(SCHEMES)) {
     const pairs = [
       ["--color-text", "--color-ground"], // body, cream tile, selection
       ["--color-text", "--color-surface"], // code, paper tile, targeted note
-      ["--color-ground", "--color-text"], // ink tile
+      ["--color-on-tile-ink", "--color-tile-ink"], // ink tile
       ["--color-on-accent", "--color-accent"], // blue tile
     ];
     for (const [fg, bg] of pairs) assert.ok(ratio(tokens, fg, bg) >= 4.5, `${fg} on ${bg}: ${ratio(tokens, fg, bg).toFixed(2)}`);
   });
 
+  // Every thin rule sits on the ground; the focus outline can also fall on the paper surface.
   test(`${scheme}: rules and the focus outline reach 3:1`, () => {
-    for (const bg of ["--color-ground", "--color-surface"]) {
-      assert.ok(ratio(tokens, "--color-rule", bg) >= 3, `rule on ${bg}`);
-      assert.ok(ratio(tokens, "--color-text", bg) >= 3, `focus on ${bg}`);
-    }
+    assert.ok(ratio(tokens, "--color-rule", "--color-ground") >= 3, `rule: ${ratio(tokens, "--color-rule", "--color-ground").toFixed(2)}`);
+    for (const bg of ["--color-ground", "--color-surface"]) assert.ok(ratio(tokens, "--color-text", bg) >= 3, `focus on ${bg}`);
   });
 }
 
@@ -44,4 +53,10 @@ test("dark: the blue accent reaches 3:1 on the ground", () => {
 test("dark: ground and surface tiles stay as distinct as in light", () => {
   const apart = (tokens) => ratio(tokens, "--color-ground", "--color-surface");
   assert.ok(apart(dark) >= apart(light) - 0.01, `${apart(dark).toFixed(2)} vs ${apart(light).toFixed(2)}`);
+});
+
+// At night the ink tile keeps a shade of its own, apart from the ground and the paper tile around it.
+test("dark: the ink tile stands apart from the ground and the paper tile", () => {
+  assert.ok(ratio(dark, "--color-tile-ink", "--color-ground") >= 1.5, "from the ground");
+  assert.ok(ratio(dark, "--color-tile-ink", "--color-surface") >= 1.2, "from the paper tile");
 });
