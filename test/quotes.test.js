@@ -15,7 +15,7 @@ test("two hyphens work as the dash", () => {
 });
 
 test("a quotation that opens the post is an epigraph", () => {
-  assert.match(render("> Frase.\n>\n> — Autore\n\nTesto.\n"), /<figure class="quote epigraph">/);
+  assert.match(render("> Frase.\n>\n> — Autore\n\nTesto.\n"), /<figure class="quote" data-kind="epigraph">/);
 });
 
 test("a quotation without attribution is left alone", () => {

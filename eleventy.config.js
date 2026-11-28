@@ -6,6 +6,7 @@ import { checkMasters, photoCover } from "./lib/covers/photo.js";
 import { resolveCover } from "./lib/covers/resolve.js";
 import { toneAt } from "./lib/tones.js";
 import { sideNotes } from "./lib/notes.js";
+import { figures } from "./lib/figures.js";
 import { quotes } from "./lib/quotes.js";
 import { headingIds, sectionsFrom } from "./lib/sections.js";
 import { smartApostrophes } from "./lib/typography.js";
@@ -61,6 +62,7 @@ export default function (eleventyConfig) {
     md.use(headingIds, eleventyConfig.getFilter("slugify"));
     md.use(sideNotes);
     md.use(quotes);
+    md.use(figures);
   });
   eleventyConfig.addFilter("sections", sectionsFrom);
   eleventyConfig.addFilter("smartApostrophes", smartApostrophes);

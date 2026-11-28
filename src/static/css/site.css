@@ -110,6 +110,18 @@
     padding-block: clamp(1.5rem, 5vw, 4rem);
   }
 
+  /* The margin column: on wide screens the space left of the reading column holds section headings,
+     side notes and captions. 74rem: the page column (viewport minus rail and side) has at least 54rem,
+     so 0.618 of its free space fits a 9rem column and its gap. The column widens with the window, up to 15rem;
+     3.5rem keeps clear of the gap and the rail border. */
+  @media (min-width: 74rem) {
+    .reading {
+      --margin-gap: 1.5rem;
+      --margin-col: clamp(9rem, (100vw - 54rem) * 0.618 - 3.5rem, 15rem);
+      --margin-pull: calc(-1 * (var(--margin-col) + var(--margin-gap)));
+    }
+  }
+
   .mosaic {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -341,22 +353,36 @@
   .page-title a { font-weight: inherit; text-decoration: none; }
   .reading__meta { margin: 0 0 0.4rem; font-size: 0.95rem; }
 
+  /* Prose: the body of a post and the elements Markdown writes into it. */
   .prose { font-size: 1.25rem; line-height: 1.5; }
   .prose p { margin: 0 0 1em; }
   .prose > :last-child { margin-block-end: 0; }
   .prose h2[id] { scroll-margin-block-start: 1.5rem; }
   .prose h2 { margin: 1.6em 0 0.4em; font-size: 1.625rem; font-weight: 900; line-height: 1.1; }
+  .prose :is(ul, ol) { --list-indent: 1.75rem; margin: 0 0 1em; padding-inline-start: var(--list-indent); }
+  .prose blockquote { margin: 0 0 1em; padding-inline-start: 1rem; border-inline-start: 3px solid var(--color-blue); font-style: italic; }
+  .prose img { display: block; max-width: 100%; height: auto; }
 
-  /* The margin column: on wide screens the space left of the reading column holds section headings and side notes.
-     74rem: the page column (viewport minus rail and side) has at least 54rem, so 0.618 of its free space fits a 9rem column
-     and its gap. The column widens with the window, up to 15rem. 3.5rem keeps clear of the gap and the rail border. */
+  /* A section break without a heading: a lozenge in space, then the first line in small capitals. */
+  .prose hr { margin: 2em 0; border: 0; text-align: center; }
+  .prose hr::after { content: "◊" / ""; }
+  .prose hr + p::first-line { font-family: "Alegreya Sans SC", var(--font-base); letter-spacing: 0.03em; }
+
+  /* Tables: rules above, below and under the header only, figures in tabular widths. */
+  .prose table { border-collapse: collapse; border-block: 1px solid var(--color-ink); font-size: 1rem; font-variant-numeric: tabular-nums; }
+  /* Cells keep whole words and a minimum width: a table too wide for the column scrolls instead of breaking up. */
+  .prose :is(th, td) { min-width: 5em; padding: 0.3em 0.8em; text-align: start; vertical-align: baseline; hyphens: manual; }
+  .prose :is(th, td):first-child { padding-inline-start: 0; }
+  .prose thead th { border-block-end: 1px solid var(--color-ink); font-weight: 700; }
+
+  /* Code: the system's monospace; blocks on paper, scrolling on their own when a line is too long. */
+  .prose code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.8em; }
+  .prose pre { margin: 0 0 1em; padding: 0.8em 1em; overflow-x: auto; background: var(--color-paper); font-size: 0.95rem; line-height: 1.45; }
+  .prose pre code { font-size: 0.85em; }
+
+  /* On wide screens the section headings hang in the margin column (its geometry is set on .reading),
+     and a rule marks the section inside the reading column. */
   @media (min-width: 74rem) {
-    .prose {
-      --margin-gap: 1.5rem;
-      --margin-col: clamp(9rem, (100vw - 54rem) * 0.618 - 3.5rem, 15rem);
-      --margin-pull: calc(-1 * (var(--margin-col) + var(--margin-gap)));
-    }
-
     /* Contains the last side notes, so they never run past the end of the post. */
     .prose::after { content: ""; display: block; clear: both; }
 
@@ -379,20 +405,39 @@
       width: var(--reading-measure);
       border-block-start: 1px solid var(--color-ink);
     }
-
   }
 
-  /* Side notes join the margin column from 78rem, where it is at least 11rem wide;
-     below that a 9rem column breaks notes every few words and pushes them away from their line. */
-  @media (min-width: 78rem) {
-    .note-ref__link, .notes { display: none; }
-    .note-ref__num[hidden] { display: inline; }
+  /* Figure: an image and its caption. The caption comes first in the HTML; here it goes under the image,
+     and on wide screens into the margin column, level with the top of the image. */
+  .figure { display: flex; flex-direction: column; margin: 0 0 1em; }
+  .figure > figcaption { order: 1; margin-block-start: 0.4em; font-size: 0.9rem; line-height: 1.35; }
 
-    /* A note hangs beside its line, set flush right towards the text like the headings; a later note waits below the one before it.
+  /* Quote: a quotation with its attribution, the author under it and flush right. After .prose blockquote, which it adjusts. */
+  .quote { margin: 0 0 1em; }
+  .quote > blockquote { margin: 0; }
+  .quote > figcaption { margin-block-start: 0.4em; font-size: 1rem; text-align: end; }
+
+  .table-scroll { margin: 0 0 1em; overflow-x: auto; }
+
+  /* Notes: a number in the text and a list at the end; on wide screens a side note in the margin column instead
+     (which of the two shows is an exception, see the exception layer). */
+  .note-ref { font-size: 0.7em; line-height: 0; }
+  .note-ref a { padding-inline: 0.1em; font-weight: 700; text-decoration: none; }
+  .note-ref__num, .sidenote__num { font-weight: 900; }
+  .notes { margin-block-start: 2.4em; font-size: 1rem; }
+  .notes__list { margin: 0; padding-inline-start: 1.5em; }
+  .notes__list li { margin-block-end: 0.5em; }
+  .notes__list p { margin: 0; }
+  .notes__back { text-decoration: none; }
+  .notes__list li:target { background: var(--color-paper); }
+
+  /* Side notes and captions join the margin column from 78rem, where it is at least 11rem wide;
+     below that a 9rem column breaks them every few words and pushes them away from their line. */
+  @media (min-width: 78rem) {
+    /* A note hangs beside its line, flush right towards the text like the headings; a later note waits below the one before it.
        --indent cancels the inset of blockquotes and lists, so every note lines up with the headings. */
-    .sidenote[hidden] {
+    .sidenote {
       position: relative;
-      display: block;
       float: left;
       clear: left;
       width: var(--margin-col);
@@ -408,49 +453,16 @@
     .prose li .sidenote { --indent: var(--list-indent); }
     .prose li li .sidenote { --indent: calc(2 * var(--list-indent)); }
     .prose li li li .sidenote { --indent: calc(3 * var(--list-indent)); }
+
+    .figure { display: block; }
+    .figure > figcaption {
+      float: left;
+      clear: left;
+      width: var(--margin-col);
+      margin: 0 0 0.75rem var(--margin-pull);
+      text-align: end;
+    }
   }
-
-  /* Notes: a number in the text and a list at the end. On wide screens see the side notes above. */
-  .note-ref { font-size: 0.7em; line-height: 0; }
-  .note-ref a { padding-inline: 0.1em; font-weight: 700; text-decoration: none; }
-  .note-ref__num, .sidenote__num { font-weight: 900; }
-  .notes { margin-block-start: 2.4em; font-size: 1rem; }
-  .notes__list { margin: 0; padding-inline-start: 1.5em; }
-  .notes__list li { margin-block-end: 0.5em; }
-  .notes__list p { margin: 0; }
-  .notes__back { text-decoration: none; }
-  .notes__list li:target { background: var(--color-paper); }
-
-  .prose :is(ul, ol) { --list-indent: 1.75rem; margin: 0 0 1em; padding-inline-start: var(--list-indent); }
-  .prose blockquote { margin: 0 0 1em; padding-inline-start: 1rem; border-inline-start: 3px solid var(--color-blue); font-style: italic; }
-  .prose img { display: block; max-width: 100%; height: auto; }
-
-  /* A quotation with its attribution: the author sits under the quote, flush right. */
-  .prose .quote { margin: 0 0 1em; }
-  .prose .quote > blockquote { margin: 0; }
-  .prose .quote > figcaption { margin-block-start: 0.4em; font-size: 1rem; text-align: end; }
-
-  /* The epigraph opens the post: no bar, a little larger, with room before the text. */
-  .prose .epigraph { margin-block-end: 2.4em; }
-  .prose .epigraph > blockquote { padding: 0; border: 0; font-size: 1.15em; }
-
-  /* A section break without a heading: a lozenge in space, then the first line in small capitals. */
-  .prose hr { margin: 2em 0; border: 0; text-align: center; }
-  .prose hr::after { content: "◊" / ""; }
-  .prose hr + p::first-line { font-family: "Alegreya Sans SC", var(--font-base); letter-spacing: 0.03em; }
-
-  /* Tables: rules above, below and under the header only, figures in tabular widths. */
-  .table-scroll { margin: 0 0 1em; overflow-x: auto; }
-  .prose table { border-collapse: collapse; border-block: 1px solid var(--color-ink); font-size: 1rem; font-variant-numeric: tabular-nums; }
-  /* Cells keep whole words and a minimum width: a table too wide for the column scrolls instead of breaking up. */
-  .prose :is(th, td) { min-width: 5em; padding: 0.3em 0.8em; text-align: start; vertical-align: baseline; hyphens: manual; }
-  .prose :is(th, td):first-child { padding-inline-start: 0; }
-  .prose thead th { border-block-end: 1px solid var(--color-ink); font-weight: 700; }
-
-  /* Code: the system's monospace; blocks on paper, scrolling on their own when a line is too long. */
-  .prose code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.8em; }
-  .prose pre { margin: 0 0 1em; padding: 0.8em 1em; overflow-x: auto; background: var(--color-paper); font-size: 0.95rem; line-height: 1.45; }
-  .prose pre code { font-size: 0.85em; }
 
   /* Narrow columns hold few words per line, so hyphenation evens out the ragged edge. */
   @media (max-width: 40rem) {
@@ -495,6 +507,18 @@
 }
 
 @layer exception {
+  /* Wide screens: the side note and its plain number replace the linked number and the list at the end.
+     Both carry the hidden attribute in the HTML, so feeds and reader views show the notes once, at the end. */
+  @media (min-width: 78rem) {
+    .note-ref__link, .notes { display: none; }
+    .note-ref__num[hidden] { display: inline; }
+    .sidenote[hidden] { display: block; }
+  }
+
+  /* The epigraph: a quotation that opens the post. No bar, a little larger, with room before the text. */
+  .quote[data-kind="epigraph"] { margin-block-end: 2.4em; }
+  .quote[data-kind="epigraph"] > blockquote { padding: 0; border: 0; font-size: 1.15em; }
+
   .mosaic[data-rhythm="even"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .mosaic[data-rhythm="even"] > :nth-child(n) { grid-column: auto; }
   .mosaic[data-rhythm="even"] .cover[data-kind="pattern"] > .cover__meta { align-self: start; }
