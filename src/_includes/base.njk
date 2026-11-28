@@ -58,6 +58,20 @@
       </ul>
     </nav>
   </div>
+  {% set sections = (content | sections) if page.inputPath.endsWith(".md") else [] %}
+  {% if sections.length >= 3 %}
+  <div class="toc-room">
+    <nav class="toc" aria-label="Sezioni dell’articolo">
+      <details>
+        <summary>indice</summary>
+        <ol class="stack" role="list">
+          {% for section in sections %}<li><a href="#{{ section.id }}">{{ section.text | safe }}</a></li>
+          {% endfor %}
+        </ol>
+      </details>
+    </nav>
+  </div>
+  {% endif %}
   <div class="page-column">
     <main>
 {{ content | safe }}
