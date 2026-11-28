@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   {% set pageTitle = ((title | smartApostrophes) + " ◊ " + site.title) if title else site.title %}
   {% set pageDescription = summary or description or site.description %}
   <title>{{ pageTitle }}</title>

@@ -45,18 +45,50 @@
     --color-cream: #feedc6;
     --color-paper: #e5cda8;
     --color-blue: #1b98e0;
+    /* The same site at night: a warm dark ground, cream ink a little dimmed, the blue unchanged. */
+    --color-night: #1f1a14;
+    --color-night-paper: #383026;
+    --color-night-ink: #ecdcbc;
+    --color-night-rule: #9a8a70;
+
+    /* Roles: blocks use these, never the palette above, so the scheme is decided here only. */
+    --color-text: var(--color-ink);
+    --color-ground: var(--color-cream);
+    --color-surface: var(--color-paper);
+    --color-rule: var(--color-ink);
+    --color-accent: var(--color-blue);
+    --color-on-accent: var(--color-ink);
+    --color-image-ground: transparent;
+
     --rail-size: 10rem;
     --side-size: 10rem;
     --font-base: "Alegreya Sans", "Source Serif", Georgia, serif;
     color-scheme: light;
   }
 
+  /* Follows the system setting. Thin rules are dimmed: at full strength they glare on a dark ground.
+     Images get a paper ground, so drawings in black on a transparent ground stay visible; photos cover it. */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-text: var(--color-night-ink);
+      --color-ground: var(--color-night);
+      --color-surface: var(--color-night-paper);
+      --color-rule: var(--color-night-rule);
+      --color-on-accent: var(--color-night);
+      --color-image-ground: var(--color-paper);
+      color-scheme: dark;
+    }
+
+    /* Light text on a dark ground looks heavier; grayscale smoothing thins it on macOS, the only place it applies. */
+    body { -webkit-font-smoothing: antialiased; }
+  }
+
   *, *::before, *::after { box-sizing: border-box; }
 
   body {
     margin: 0;
-    background: var(--color-cream);
-    color: var(--color-ink);
+    background: var(--color-ground);
+    color: var(--color-text);
     font-family: var(--font-base);
     line-height: 1.4;
   }
@@ -70,10 +102,10 @@
 
   a:hover { text-decoration-thickness: 2px; }
 
-  ::selection { background: var(--color-ink); color: var(--color-cream); }
+  ::selection { background: var(--color-text); color: var(--color-ground); }
 
   :focus-visible {
-    outline: 3px solid var(--color-ink);
+    outline: 3px solid var(--color-text);
     outline-offset: -3px;
   }
 }
@@ -93,7 +125,7 @@
     grid-row: 1 / -1;
     min-width: 0;
     min-height: 100vh;
-    border-inline-end: 1px solid var(--color-ink);
+    border-inline-end: 1px solid var(--color-rule);
   }
 
   .page-column > main { flex: 1; }
@@ -199,8 +231,8 @@
     height: 100vh;
     padding: 1.25rem 0.75rem;
     overflow: hidden;
-    border-inline-end: 1px solid var(--color-ink);
-    background: var(--color-cream);
+    border-inline-end: 1px solid var(--color-rule);
+    background: var(--color-ground);
   }
 
   /* The name hangs right under the circle; the footer takes the bottom of the rail. */
@@ -250,7 +282,7 @@
     position: sticky;
     top: 0;
     padding: 1.25rem 1rem 0.4rem;
-    background: var(--color-cream);
+    background: var(--color-ground);
   }
 
   /* Year, initials and links: the page footer, at the bottom of the left rail, centred on the circle and the name.
@@ -274,8 +306,8 @@
     position: sticky;
     bottom: 0;
     padding: 0.75rem 1rem 1.25rem;
-    border-block-start: 1px solid var(--color-ink);
-    background: var(--color-cream);
+    border-block-start: 1px solid var(--color-rule);
+    background: var(--color-ground);
     font-size: 0.9rem;
   }
 
@@ -288,8 +320,8 @@
   .side a[aria-current] { font-weight: 900; }
 
   .cover {
-    --tone-bg: var(--color-cream);
-    --tone-fg: var(--color-ink);
+    --tone-bg: var(--color-ground);
+    --tone-fg: var(--color-text);
     position: relative;
     display: grid;
     grid-template-rows: 1fr auto;
@@ -325,6 +357,8 @@
 
   .cover__title a { font-weight: inherit; text-decoration: none; }
   .cover__title a::after { content: ""; position: absolute; inset: 0; }
+  /* The tile's own text color: the page's outline would vanish on a tile of the same color. */
+  .cover__title a:focus-visible { outline-color: currentColor; }
   .cover__meta { margin: 0; font-size: 0.95rem; }
 
   .cover__pattern {
@@ -340,17 +374,17 @@
   .cover__rings { opacity: 0.38; }
   .cover__ground { opacity: 0.2; }
 
-  .more { margin: 0; padding: 1rem clamp(1rem, 3vw, 2rem); border-block-start: 1px solid var(--color-ink); }
+  .more { margin: 0; padding: 1rem clamp(1rem, 3vw, 2rem); border-block-start: 1px solid var(--color-rule); }
 
   .year-band {
     margin: 0;
     padding: 0.35rem 1rem;
-    border-block-end: 1px solid var(--color-ink);
+    border-block-end: 1px solid var(--color-rule);
     font-size: 1rem;
     font-weight: 900;
   }
 
-  section + section > .year-band { border-block-start: 1px solid var(--color-ink); }
+  section + section > .year-band { border-block-start: 1px solid var(--color-rule); }
 
   .page-title {
     margin: 0 0 1.5rem;
@@ -375,8 +409,8 @@
   .prose h2[id] { scroll-margin-block-start: 1.5rem; }
   .prose h2 { margin: 1.6em 0 0.4em; font-size: 1.625rem; font-weight: 900; line-height: 1.1; }
   .prose :is(ul, ol) { --list-indent: 1.75rem; margin: 0 0 1em; padding-inline-start: var(--list-indent); }
-  .prose blockquote { margin: 0 0 1em; padding-inline-start: 1rem; border-inline-start: 3px solid var(--color-blue); font-style: italic; }
-  .prose img { display: block; max-width: 100%; height: auto; }
+  .prose blockquote { margin: 0 0 1em; padding-inline-start: 1rem; border-inline-start: 3px solid var(--color-accent); font-style: italic; }
+  .prose img { display: block; max-width: 100%; height: auto; background: var(--color-image-ground); }
 
   /* A section break without a heading: a lozenge in space, then the first line in small capitals. */
   .prose hr { margin: 2em 0; border: 0; text-align: center; }
@@ -384,15 +418,15 @@
   .prose hr + p::first-line { font-family: "Alegreya Sans SC", var(--font-base); letter-spacing: 0.03em; }
 
   /* Tables: rules above, below and under the header only, figures in tabular widths. */
-  .prose table { border-collapse: collapse; border-block: 1px solid var(--color-ink); font-size: 1rem; font-variant-numeric: tabular-nums; }
+  .prose table { border-collapse: collapse; border-block: 1px solid var(--color-rule); font-size: 1rem; font-variant-numeric: tabular-nums; }
   /* Cells keep whole words and a minimum width: a table too wide for the column scrolls instead of breaking up. */
   .prose :is(th, td) { min-width: 5em; padding: 0.3em 0.8em; text-align: start; vertical-align: baseline; hyphens: manual; }
   .prose :is(th, td):first-child { padding-inline-start: 0; }
-  .prose thead th { border-block-end: 1px solid var(--color-ink); font-weight: 700; }
+  .prose thead th { border-block-end: 1px solid var(--color-rule); font-weight: 700; }
 
   /* Code: the system's monospace; blocks on paper, scrolling on their own when a line is too long. */
   .prose code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.8em; }
-  .prose pre { margin: 0 0 1em; padding: 0.8em 1em; overflow-x: auto; background: var(--color-paper); font-size: 0.95rem; line-height: 1.45; }
+  .prose pre { margin: 0 0 1em; padding: 0.8em 1em; overflow-x: auto; background: var(--color-surface); font-size: 0.95rem; line-height: 1.45; }
   .prose pre code { font-size: 0.85em; }
 
   /* On wide screens the section headings hang in the margin column (its geometry is set on .reading),
@@ -418,7 +452,7 @@
       inset-block-end: 0.3em;
       inset-inline-start: calc(100% + var(--margin-gap));
       width: var(--reading-measure);
-      border-block-start: 1px solid var(--color-ink);
+      border-block-start: 1px solid var(--color-rule);
     }
   }
 
@@ -435,7 +469,7 @@
   .table-scroll { margin: 0 0 1em; overflow-x: auto; }
 
   /* Margin note: below 78rem a small aside in the text, set off by a thin rule; on wide screens, in the margin column. */
-  .margin-note { margin: 0 0 1em; padding-inline-start: 1rem; border-inline-start: 1px solid var(--color-ink); font-size: 0.9rem; line-height: 1.35; }
+  .margin-note { margin: 0 0 1em; padding-inline-start: 1rem; border-inline-start: 1px solid var(--color-rule); font-size: 0.9rem; line-height: 1.35; }
   .margin-note p { margin: 0 0 0.5em; }
   .margin-note > :last-child { margin-block-end: 0; }
   /* Margin figures are small by nature: in the text too they keep the size they would have in the margin. */
@@ -451,7 +485,7 @@
   .notes__list li { margin-block-end: 0.5em; }
   .notes__list p { margin: 0; }
   .notes__back { text-decoration: none; }
-  .notes__list li:target { background: var(--color-paper); }
+  .notes__list li:target { background: var(--color-surface); }
 
   /* Side notes and captions join the margin column from 78rem, where it is at least 11rem wide;
      below that a 9rem column breaks them every few words and pushes them away from their line. */
@@ -517,7 +551,7 @@
       gap: 0.75rem 1rem;
       height: auto;
       border-inline-end: 0;
-      border-block-end: 1px solid var(--color-ink);
+      border-block-end: 1px solid var(--color-rule);
     }
     .rail__spine { flex: 1 1 10rem; writing-mode: horizontal-tb; transform: none; }
     .orbit { width: 5rem; }
@@ -525,14 +559,14 @@
       position: static;
       height: auto;
       padding: 0.6rem 1rem;
-      border-block-end: 1px solid var(--color-ink);
+      border-block-end: 1px solid var(--color-rule);
     }
-    .toc { position: static; padding: 0.6rem 1rem; border-block-start: 0; border-block-end: 1px solid var(--color-ink); }
+    .toc { position: static; padding: 0.6rem 1rem; border-block-start: 0; border-block-end: 1px solid var(--color-rule); }
     .colophon {
       position: static;
       padding: 0.6rem 1rem;
       text-align: start;
-      border-block-start: 1px solid var(--color-ink);
+      border-block-start: 1px solid var(--color-rule);
     }
   }
 
@@ -628,8 +662,8 @@
     pointer-events: none;
   }
 
-  .cover[data-tone="ink"] { --tone-bg: var(--color-ink); --tone-fg: var(--color-cream); }
-  .cover[data-tone="cream"] { --tone-bg: var(--color-cream); --tone-fg: var(--color-ink); }
-  .cover[data-tone="paper"] { --tone-bg: var(--color-paper); --tone-fg: var(--color-ink); }
-  .cover[data-tone="blue"] { --tone-bg: var(--color-blue); --tone-fg: var(--color-ink); }
+  .cover[data-tone="ink"] { --tone-bg: var(--color-text); --tone-fg: var(--color-ground); }
+  .cover[data-tone="cream"] { --tone-bg: var(--color-ground); --tone-fg: var(--color-text); }
+  .cover[data-tone="paper"] { --tone-bg: var(--color-surface); --tone-fg: var(--color-text); }
+  .cover[data-tone="blue"] { --tone-bg: var(--color-accent); --tone-fg: var(--color-on-accent); }
 }
