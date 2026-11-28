@@ -371,10 +371,15 @@
       border-block-start: 1px solid var(--color-ink);
     }
 
+  }
+
+  /* Side notes join the margin column from 78rem, where it is at least 11rem wide;
+     below that a 9rem column breaks notes every few words and pushes them away from their line. */
+  @media (min-width: 78rem) {
     .note-ref__link, .notes { display: none; }
     .note-ref__num[hidden] { display: inline; }
 
-    /* A note hangs beside its line; a later note waits below the one before it.
+    /* A note hangs beside its line, set flush left so long notes read easily; a later note waits below the one before it.
        --indent cancels the inset of blockquotes and lists, so every note lines up with the headings. */
     .sidenote[hidden] {
       position: relative;
@@ -386,7 +391,6 @@
       font-size: 0.9rem;
       font-style: normal;
       line-height: 1.35;
-      text-align: end;
       overflow-wrap: anywhere;
     }
 
@@ -396,7 +400,7 @@
     .prose li li li .sidenote { --indent: calc(3 * var(--list-indent)); }
   }
 
-  /* Notes: a number in the text and a list at the end. On wide screens see the side notes below. */
+  /* Notes: a number in the text and a list at the end. On wide screens see the side notes above. */
   .note-ref { font-size: 0.7em; line-height: 0; }
   .note-ref a { padding-inline: 0.1em; font-weight: 700; text-decoration: none; }
   .note-ref__num, .sidenote__num { font-weight: 900; }

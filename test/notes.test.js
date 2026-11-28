@@ -39,3 +39,13 @@ test("an inline note gets a side note too", () => {
   const html = render("Testo.^[Nota scritta nel testo.]\n");
   assert.match(html, /<span class="sidenote" hidden>.*Nota scritta nel testo\.<\/span>/);
 });
+
+test("a long note is reported with its file, a short one is not", () => {
+  const warnings = [];
+  const md = markdownIt().use(sideNotes, { longNote: 20, warn: (message) => warnings.push(message) });
+  md.render("Breve[^a] e lunga[^b].\n\n[^a]: Corta.\n[^b]: Questa nota supera i venti caratteri.\n", {
+    page: { inputPath: "./src/blog/posts/prova.md" },
+  });
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /prova\.md: la nota 2 è lunga 37 caratteri \(oltre 20\)/);
+});
