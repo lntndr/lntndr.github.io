@@ -20,7 +20,7 @@ engines:
 ---
 <div class="reading">
   <h1 class="page-title">Guilloche e alternative</h1>
-  <p>Sei motori senza selettore e senza legami con l'animazione, sugli stessi testi. Pagina visibile solo in sviluppo.</p>
+  <p>Sei motori senza selettore e senza legami con l’animazione, sugli stessi testi. Pagina visibile solo in sviluppo.</p>
   <p>{% for engine in engines %}<a href="#{{ engine.id }}">{{ engine.label }}</a>{% if not loop.last %} ❧ {% endif %}{% endfor %}</p>
 </div>
 {% for engine in engines %}

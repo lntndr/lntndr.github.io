@@ -2,7 +2,7 @@
 layout: base.njk
 ---
 <article class="reading">
-  <p class="reading__meta"><time datetime="{{ page.date | dateIso }}">{{ page.date | dateIt }}</time>{% if draft %} ◊ bozza{% endif %}</p>
+  <p class="reading__meta"><time datetime="{{ page.date | dateIso }}">{{ page.date | dateIt }}</time>{% if draft %} – bozza{% endif %}</p>
   {% if subtitle %}
   <hgroup>
     <h1 class="page-title">{{ title | smartApostrophes }}</h1>

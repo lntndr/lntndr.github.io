@@ -12,6 +12,10 @@ test("an image with a title becomes a figure with the title as caption", () => {
   );
 });
 
+test("a caption gets typographic apostrophes", () => {
+  assert.match(render('![Colline](colline.svg "All\'altezza dell\'immagine")\n'), /<figcaption>All’altezza dell’immagine<\/figcaption>/);
+});
+
 test("an image without a title stays a plain image", () => {
   assert.equal(render("![Colline](colline.svg)\n"), '<p><img src="colline.svg" alt="Colline"></p>\n');
 });
