@@ -201,7 +201,9 @@
     .page-column { min-height: 0; border-inline-end: 0; }
     .mosaic { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(12rem, auto); }
     .mosaic > :nth-child(n) { grid-column: auto; }
-    :is(.rail__nav, .colophon) .stack { display: flex; gap: 1rem; }
+    :is(.rail__nav, .colophon) .stack { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+    /* The open section takes a row of its own, its pages in a row under it. */
+    .rail__nav li:has(> .rail__sub) { flex-basis: 100%; }
   }
 }
 
@@ -282,13 +284,13 @@
   }
 
   /* Short windows: smaller circle and name, then no name, so the name never meets the menu and the footer at the bottom. */
-  @media (min-width: 40.0625rem) and (max-height: 38rem) {
+  @media (min-width: 40.0625rem) and (max-height: 46rem) {
     .orbit { width: 5rem; }
     :is(.rail, .rail__head) { gap: 1rem; }
     .rail__spine strong { font-size: 1.5rem; }
   }
 
-  @media (min-width: 40.0625rem) and (max-height: 30rem) {
+  @media (min-width: 40.0625rem) and (max-height: 36rem) {
     .rail__spine { display: none; }
   }
 
@@ -301,6 +303,7 @@
   /* The menu: at the bottom of the rail, just above the footer and at the same size as before.
      The bottom margin leaves room for the footer, which the grid lays over the rail: its two lines, their gap and 1rem of space. */
   .rail__nav {
+    align-self: stretch;
     margin-block: auto calc(2 * 0.9rem * 1.4 + 0.4rem + 1rem);
     text-align: center;
   }
@@ -310,7 +313,8 @@
      while the initials fade in beside it; then they slip under the pair, cut along a line just below it. */
   .rail__nav {
     transform: translateY(calc(-1 * var(--nav-lift, 0px)));
-    clip-path: inset(var(--nav-cut, 0px) 0 0 0);
+    /* Negative side insets leave room for the second level's ground, which reaches the rail's edges. */
+    clip-path: inset(var(--nav-cut, 0px) -0.75rem 0 -0.75rem);
   }
   .colophon {
     transform: translateY(calc(-1 * var(--colophon-lift, 0px)));
@@ -360,7 +364,18 @@
 
   :is(.rail__nav, .colophon, .toc) a { font-weight: 500; text-decoration: none; }
   :is(.rail__nav, .colophon, .toc) a:hover { text-decoration: underline; }
-  .rail__nav a[aria-current] { font-weight: 900; }
+  .rail__nav a:is([aria-current], [data-section]) { font-weight: 900; }
+
+  /* Second level: the pages of the current section, a little smaller, long titles balanced over their lines,
+     on the cover's paper (a deeper tone than the band's cream) from edge to edge of the rail. */
+  .rail__sub {
+    margin: 0.4rem -0.75rem 0;
+    padding: 0.5rem 0.75rem;
+    background: var(--color-surface);
+    font-size: 0.9rem;
+    text-wrap: balance;
+  }
+  .rail__sub a { font-weight: 400; }
 
   .cover {
     --tone-bg: var(--color-band);

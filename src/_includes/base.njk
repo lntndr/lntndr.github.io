@@ -54,10 +54,22 @@
       <span class="rail__initials" aria-hidden="true">AL</span>
     </div>
     <nav class="rail__nav" aria-label="Principale">
+      {#- A section link is bold anywhere in its section; aria-current marks the page itself only. -#}
+      {% set inProjects = page.url.startsWith("/progetti/") %}
       <ul class="stack" role="list">
-        <li><a href="/blog/"{% if page.url.startsWith("/blog/") %} aria-current="page"{% endif %}>blog</a></li>
         <li><a href="/chi-sono/"{% if page.url == "/chi-sono/" %} aria-current="page"{% endif %}>chi sono</a></li>
-        <li><a href="/feed.xml">feed</a></li>
+        <li><a href="/progetti/"{% if page.url == "/progetti/" %} aria-current="page"{% elif inProjects %} data-section{% endif %}>progetti</a>
+          {%- if inProjects %}
+          <ul class="rail__sub stack" role="list">
+            {%- for project in collections.all | sort(false, false, "data.title") %}
+            {%- if project.url.startsWith("/progetti/") and project.url != "/progetti/" %}
+            <li><a href="{{ project.url }}"{% if project.url == page.url %} aria-current="page"{% endif %}>{{ project.data.title }}</a></li>
+            {%- endif %}
+            {%- endfor %}
+          </ul>
+          {%- endif %}
+        </li>
+        <li><a href="/blog/"{% if page.url == "/blog/" %} aria-current="page"{% elif page.url.startsWith("/blog/") %} data-section{% endif %}>penzierini</a></li>
       </ul>
     </nav>
   </header>
@@ -82,8 +94,9 @@
   </div>
   <footer class="colophon">
     <ul class="stack" role="list">
-      <li><a href="https://medium.com/@andrealanterna">medium</a></li>
-      <li>&copy; {{ site.year }} AL</li>
+      {#- PROVVISORIO: l'indirizzo della newsletter su Substack non è ancora deciso. -#}
+      <li><a href="https://substack.com/">substack</a></li>
+      <li><a href="/feed.xml">RSS</a></li>
     </ul>
   </footer>
 </div>
