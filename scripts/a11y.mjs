@@ -28,9 +28,11 @@ if (!chromePath) {
 // axe cannot judge text placed above a drawing or photo, so this checks every text node directly:
 // it must sit on an opaque color, and inside a cover that color must belong to a text block.
 const TEXT_CHECK = `(() => {
+  // Colors come as rgb(0-255) or, when mixed with color-mix(), as color(srgb 0-1).
   const parse = (value) => {
     const n = value.match(/[\\d.]+/g).map(Number);
-    return { rgb: n.slice(0, 3), alpha: n.length > 3 ? n[3] : 1 };
+    const scale = value.startsWith("color(srgb") ? 255 : 1;
+    return { rgb: n.slice(0, 3).map((v) => v * scale), alpha: n.length > 3 ? n[3] : 1 };
   };
   const lum = (rgb) => {
     const [r, g, b] = rgb.map((v) => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });

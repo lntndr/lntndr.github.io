@@ -5,6 +5,8 @@
 // 3. Then the block slips under the pair and is cut along a line just below it.
 // Scrolling back up draws the menu, not the footer, out from under the pair, pixel for pixel; scrolling down puts it back.
 // Focus on a hidden link brings it back with a short slide, for keyboard users.
+// 4. Once the block has gone, the rail's cream turns into the page ground over the next stretch of scroll;
+//    as the menu is drawn back out, the cream comes back with it.
 // With reduced motion there is no gradual movement: the rail is either full or condensed.
 const page = document.querySelector('.with-rail');
 const rail = document.querySelector('[data-rail]');
@@ -20,10 +22,11 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const SMALL = 3; // rem: the circle once condensed
 const PAIR_GAP = 0.75; // rem: between the small circle and the initials
 const GAP = 1; // rem: between the block and whatever is above it
+const FADE = 15; // rem of scroll over which the condensed rail takes the page ground
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const VARS = ['--nav-lift', '--nav-cut', '--colophon-lift', '--colophon-cut', '--name-cut',
-  '--orbit-shift', '--orbit-scale', '--initials-opacity', '--initials-top', '--initials-left'];
+  '--orbit-shift', '--orbit-scale', '--initials-opacity', '--band-fade', '--initials-top', '--initials-left'];
 
 if (page && head && orbit && name && initials && nav && footer) {
   let m = null; // measurements of the full rail, in viewport pixels
@@ -72,6 +75,8 @@ if (page && head && orbit && name && initials && nav && footer) {
     m.end = m.navTop - m.line + (footerBox.bottom - navBox.top);
     // Scroll at which the block reaches the name.
     m.touch = Math.max(0, m.navTop - m.nameBottom - gap);
+    // The colour fade: how long it lasts; it starts at m.end, once the block has gone under the pair.
+    m.fade = FADE * rem;
     // Progress at which the shrinking circle's right edge clears the initials: they fade in from there.
     // The edge is at left + shift * p + big - (big - small) * p.
     const initialsLeft = pairLeft + small + PAIR_GAP * rem;
@@ -131,6 +136,7 @@ if (page && head && orbit && name && initials && nav && footer) {
       '--orbit-shift': `${m.shift * progress}px`,
       '--orbit-scale': `${size / m.big}`,
       '--initials-opacity': `${clamp((progress - m.clear) / (1 - m.clear), 0, 1)}`,
+      '--band-fade': `${100 * clamp((y - (reduced.matches ? m.touch : m.end)) / m.fade, 0, 1) * (1 - out / hidden)}%`,
     });
   };
 

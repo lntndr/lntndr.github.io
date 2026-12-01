@@ -234,7 +234,8 @@
     height: 100vh;
     padding: 1.25rem 0.75rem;
     overflow: hidden;
-    background: var(--color-band);
+    /* rail.js turns the band into the page ground once the rail is condensed; --band-fade goes from 0% to 100%. */
+    background: color-mix(in srgb, var(--color-ground) var(--band-fade, 0%), var(--color-band));
   }
 
   /* Circle and name; the initials wait over them, hidden, for rail.js. */
@@ -323,6 +324,7 @@
   }
   /* Focus on a hidden link brings it back with a short slide instead. */
   .with-rail[data-easing] :is(.rail__nav, .colophon) { transition: transform 200ms ease, clip-path 200ms ease; }
+  .with-rail[data-easing] .rail { transition: background-color 200ms ease; }
 
   /* Year, initials and links: the page footer, at the bottom of the left rail, centred on the circle and the name.
      It stays last in the HTML (a footer cannot sit inside the rail's header) and the grid places it over the rail. */
@@ -615,7 +617,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .cover { transition: none; }
-    .with-rail[data-easing] :is(.rail__nav, .colophon) { transition: none; }
+    .with-rail[data-easing] :is(.rail__nav, .colophon, .rail) { transition: none; }
   }
 }
 
