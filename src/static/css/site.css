@@ -32,6 +32,8 @@
   :root {
     --color-ink: #2f2920;
     --color-cream: #feedc6;
+    /* The page: the cover's cream with 35% white, the same hue a step lighter, so the band beside it reads without a rule. */
+    --color-cream-light: #fef3da;
     --color-paper: #e5cda8;
     --color-blue: #1b98e0;
     /* The same site at night: a warm dark ground, cream ink a little dimmed, the blue unchanged. */
@@ -40,10 +42,14 @@
     --color-night-ink: #ecdcbc;
     /* Burnt umber: at night the ink tile stays dark, in a warmer shade apart from the ground and the paper tile. */
     --color-night-umber: #5a3524;
+    /* At night the page lifts from the band the same way: the night ground with a quarter of the night paper. */
+    --color-night-light: #252018;
 
     /* Roles: blocks use these, never the palette above, so the scheme is decided here only. */
     --color-text: var(--color-ink);
-    --color-ground: var(--color-cream);
+    --color-ground: var(--color-cream-light);
+    /* The band: the left column and the cream tiles, in the cover's cream. */
+    --color-band: var(--color-cream);
     --color-surface: var(--color-paper);
     /* Thin rules are the text colour at 55% over the ground, in both schemes: lighter than the text,
        still 3:1 on the ground (3.3 light, 4.8 dark), which is where every rule sits. */
@@ -51,12 +57,11 @@
     --color-accent: var(--color-blue);
     --color-on-accent: var(--color-ink);
     --color-tile-ink: var(--color-text);
-    --color-on-tile-ink: var(--color-ground);
+    --color-on-tile-ink: var(--color-band);
     --color-image-ground: transparent;
     --photo-opacity: 1;
 
     --rail-size: 10rem;
-    --side-size: 10rem;
     --font-base: "Cooper Hewitt", "Source Serif", Georgia, serif;
     color-scheme: light;
   }
@@ -66,7 +71,8 @@
   @media (prefers-color-scheme: dark) {
     :root {
       --color-text: var(--color-night-ink);
-      --color-ground: var(--color-night);
+      --color-ground: var(--color-night-light);
+      --color-band: var(--color-night);
       --color-surface: var(--color-night-paper);
       --color-on-accent: var(--color-night);
       --color-tile-ink: var(--color-night-umber);
@@ -111,7 +117,7 @@
 @layer composition {
   .with-rail {
     display: grid;
-    grid-template-columns: var(--rail-size) minmax(0, 1fr) var(--side-size);
+    grid-template-columns: var(--rail-size) minmax(0, 1fr);
     grid-template-rows: minmax(100vh, auto);
     min-height: 100vh;
   }
@@ -123,7 +129,6 @@
     grid-row: 1 / -1;
     min-width: 0;
     min-height: 100vh;
-    border-inline-end: 1px solid var(--color-rule);
   }
 
   .page-column > main { flex: 1; }
@@ -141,13 +146,13 @@
   }
 
   /* The margin column: on wide screens the space left of the reading column holds section headings,
-     side notes and captions. 76rem: the page column (viewport minus rail and side) has at least 56rem,
+     side notes and captions. 66rem: the page column (viewport minus the 10rem rail) has at least 56rem,
      so 0.618 of its free space fits a 9rem column and its gap. The column widens with the window, up to 15rem;
-     3.5rem keeps clear of the gap and the rail border. */
-  @media (min-width: 76rem) {
+     3.5rem keeps clear of the gap and the rail border. Below 72rem the rail narrows to 8rem, which only adds room. */
+  @media (min-width: 66rem) {
     .reading {
       --margin-gap: 1.5rem;
-      --margin-col: clamp(9rem, (100vw - 56rem) * 0.618 - 3.5rem, 15rem);
+      --margin-col: clamp(9rem, (100vw - 46rem) * 0.618 - 3.5rem, 15rem);
       --margin-pull: calc(-1 * (var(--margin-col) + var(--margin-gap)));
     }
 
@@ -185,7 +190,7 @@
   .stack { display: grid; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
 
   @media (max-width: 72rem) {
-    .with-rail { --side-size: 7rem; --rail-size: 8rem; }
+    .with-rail { --rail-size: 8rem; }
     .mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .mosaic > :nth-child(3n + 1),
     .mosaic > :nth-child(3n + 2):last-child { grid-column: 1 / -1; }
@@ -196,7 +201,7 @@
     .page-column { min-height: 0; border-inline-end: 0; }
     .mosaic { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(12rem, auto); }
     .mosaic > :nth-child(n) { grid-column: auto; }
-    :is(.side, .colophon) .stack { display: flex; gap: 1rem; }
+    :is(.rail__nav, .colophon) .stack { display: flex; gap: 1rem; }
   }
 }
 
@@ -229,8 +234,17 @@
     height: 100vh;
     padding: 1.25rem 0.75rem;
     overflow: hidden;
-    border-inline-end: 1px solid var(--color-rule);
-    background: var(--color-ground);
+    background: var(--color-band);
+  }
+
+  /* Circle and name; the initials wait over them, hidden, for rail.js. */
+  .rail__head {
+    position: relative;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
   }
 
   /* The name hangs right under the circle; the footer takes the bottom of the rail. */
@@ -245,6 +259,18 @@
 
   .rail__spine strong { display: block; font-size: 2rem; font-weight: 900; }
 
+  /* The initials take the place of the name as the rail condenses (rail.js); the name stays for screen readers. */
+  .rail__initials {
+    position: absolute;
+    top: var(--initials-top, 0);
+    left: var(--initials-left, 0);
+    font-size: 2rem;
+    font-weight: 900;
+    line-height: 1.1;
+    opacity: var(--initials-opacity, 0);
+    pointer-events: none;
+  }
+
   .orbit {
     position: relative;
     display: block;
@@ -254,14 +280,14 @@
     border-radius: 50%;
   }
 
-  /* Short windows: smaller circle and name, then no name, so the name never meets the footer at the bottom. */
-  @media (min-width: 40.0625rem) and (max-height: 34rem) {
+  /* Short windows: smaller circle and name, then no name, so the name never meets the menu and the footer at the bottom. */
+  @media (min-width: 40.0625rem) and (max-height: 38rem) {
     .orbit { width: 5rem; }
-    .rail { gap: 1rem; }
+    :is(.rail, .rail__head) { gap: 1rem; }
     .rail__spine strong { font-size: 1.5rem; }
   }
 
-  @media (min-width: 40.0625rem) and (max-height: 23rem) {
+  @media (min-width: 40.0625rem) and (max-height: 30rem) {
     .rail__spine { display: none; }
   }
 
@@ -270,18 +296,33 @@
   .orbit__still g { fill: #fff; }
   .orbit__live { display: none; }
   .orbit[data-live] .orbit__live { display: block; }
-  .orbit[data-live] .orbit__still { display: none; }
 
-  /* The right bar runs the whole height of the page: menu at the top, year and links at the bottom,
-     the section index just above them. All three stay in view while scrolling. */
-  .side-room { grid-column: 3; grid-row: 1 / -1; }
-
-  .side {
-    position: sticky;
-    top: 0;
-    padding: 1.25rem 1rem 0.4rem;
-    background: var(--color-ground);
+  /* The menu: at the bottom of the rail, just above the footer and at the same size as before.
+     The bottom margin leaves room for the footer, which the grid lays over the rail: its two lines, their gap and 1rem of space. */
+  .rail__nav {
+    margin-block: auto calc(2 * 0.9rem * 1.4 + 0.4rem + 1rem);
+    text-align: center;
   }
+
+  /* Scrolling (rail.js sets the values on .with-rail; every one follows the scroll position, without jumps).
+     The menu and the footer rise and cover the name from below; then they push the circle, which shrinks and moves left
+     while the initials fade in beside it; then they slip under the pair, cut along a line just below it. */
+  .rail__nav {
+    transform: translateY(calc(-1 * var(--nav-lift, 0px)));
+    clip-path: inset(var(--nav-cut, 0px) 0 0 0);
+  }
+  .colophon {
+    transform: translateY(calc(-1 * var(--colophon-lift, 0px)));
+    clip-path: inset(var(--colophon-cut, 0px) 0 0 0);
+  }
+  /* The name is turned half a circle, so its top edge is the bottom on screen. */
+  .rail__spine { clip-path: inset(var(--name-cut, 0px) 0 0 0); }
+  .orbit {
+    transform: translateX(var(--orbit-shift, 0px)) scale(var(--orbit-scale, 1));
+    transform-origin: top left;
+  }
+  /* Focus on a hidden link brings it back with a short slide instead. */
+  .with-rail[data-easing] :is(.rail__nav, .colophon) { transition: transform 200ms ease, clip-path 200ms ease; }
 
   /* Year, initials and links: the page footer, at the bottom of the left rail, centred on the circle and the name.
      It stays last in the HTML (a footer cannot sit inside the rail's header) and the grid places it over the rail. */
@@ -297,12 +338,14 @@
     text-align: center;
   }
 
-  /* Index of the sections: at the bottom of the right bar, under the menu. */
-  .toc-room { grid-column: 3; grid-row: 1 / -1; display: grid; align-items: end; }
+  /* Index of the sections: in the bottom right corner of the page column, over the free space beside the text. */
+  .toc-room { grid-column: 2; grid-row: 1 / -1; z-index: 1; display: grid; align-items: end; justify-items: end; pointer-events: none; }
 
   .toc {
     position: sticky;
     bottom: 0;
+    width: 10rem;
+    pointer-events: auto;
     padding: 0.75rem 1rem 1.25rem;
     border-block-start: 1px solid var(--color-rule);
     background: var(--color-ground);
@@ -313,12 +356,12 @@
   /* Leaves room for the menu above, so a long index scrolls instead of covering it. */
   .toc ol { margin-block-start: 0.6rem; max-height: calc(100vh - 16rem); overflow-y: auto; }
 
-  :is(.side, .colophon, .toc) a { font-weight: 500; text-decoration: none; }
-  :is(.side, .colophon, .toc) a:hover { text-decoration: underline; }
-  .side a[aria-current] { font-weight: 900; }
+  :is(.rail__nav, .colophon, .toc) a { font-weight: 500; text-decoration: none; }
+  :is(.rail__nav, .colophon, .toc) a:hover { text-decoration: underline; }
+  .rail__nav a[aria-current] { font-weight: 900; }
 
   .cover {
-    --tone-bg: var(--color-ground);
+    --tone-bg: var(--color-band);
     --tone-fg: var(--color-text);
     position: relative;
     display: grid;
@@ -436,7 +479,7 @@
 
   /* On wide screens the section headings hang in the margin column (its geometry is set on .reading),
      and a rule marks the section inside the reading column. */
-  @media (min-width: 76rem) {
+  @media (min-width: 66rem) {
     /* Contains the last side notes, so they never run past the end of the post. */
     .prose::after { content: ""; display: block; clear: both; }
 
@@ -473,7 +516,7 @@
 
   .table-scroll { margin: 1em 0; overflow-x: auto; }
 
-  /* Margin note: below 80rem a small aside in the text, set off by a thin rule; on wide screens, in the margin column. */
+  /* Margin note: below 70rem a small aside in the text, set off by a thin rule; on wide screens, in the margin column. */
   .margin-note { margin: 0.6em 0; padding-inline-start: 1rem; border-inline-start: 1px solid var(--color-rule); font-size: 0.9rem; line-height: 1.35; }
   .margin-note p { margin: 0 0 0.5em; }
   .margin-note > :last-child { margin-block-end: 0; }
@@ -492,9 +535,9 @@
   .notes__back { text-decoration: none; }
   .notes__list li:target { background: var(--color-surface); }
 
-  /* Side notes and captions join the margin column from 80rem, where it is at least 11rem wide;
+  /* Side notes and captions join the margin column from 70rem, where it is at least 11rem wide;
      below that a 9rem column breaks them every few words and pushes them away from their line. */
-  @media (min-width: 80rem) {
+  @media (min-width: 70rem) {
     /* A note hangs beside its line, flush right towards the text like the headings; a later note waits below the one before it.
        --indent cancels the inset of blockquotes and lists, so every note lines up with the headings. */
     .sidenote {
@@ -555,18 +598,13 @@
       flex-flow: row wrap;
       gap: 0.75rem 1rem;
       height: auto;
-      border-inline-end: 0;
-      border-block-end: 1px solid var(--color-rule);
     }
+    .rail__head { flex: 1 1 auto; flex-direction: row; gap: 0.75rem 1rem; }
+    .rail__initials { display: none; }
     .rail__spine { flex: 1 1 10rem; writing-mode: horizontal-tb; transform: none; }
     .orbit { width: 5rem; }
-    .side {
-      position: static;
-      height: auto;
-      padding: 0.6rem 1rem;
-      border-block-end: 1px solid var(--color-rule);
-    }
-    .toc { position: static; padding: 0.6rem 1rem; border-block-start: 0; border-block-end: 1px solid var(--color-rule); }
+    .rail__nav { flex: 1 0 100%; margin: 0; text-align: start; }
+    .toc { position: static; width: auto; padding: 0.6rem 1rem; border-block-start: 0; border-block-end: 1px solid var(--color-rule); }
     .colophon {
       position: static;
       padding: 0.6rem 1rem;
@@ -577,13 +615,14 @@
 
   @media (prefers-reduced-motion: reduce) {
     .cover { transition: none; }
+    .with-rail[data-easing] :is(.rail__nav, .colophon) { transition: none; }
   }
 }
 
 @layer exception {
   /* Wide screens: the side note and its plain number replace the linked number and the list at the end.
      Both carry the hidden attribute in the HTML, so feeds and reader views show the notes once, at the end. */
-  @media (min-width: 80rem) {
+  @media (min-width: 70rem) {
     .note-ref__link, .notes { display: none; }
     .note-ref__num[hidden] { display: inline; }
     .sidenote[hidden] { display: block; }
@@ -671,7 +710,7 @@
   }
 
   .cover[data-tone="ink"] { --tone-bg: var(--color-tile-ink); --tone-fg: var(--color-on-tile-ink); }
-  .cover[data-tone="cream"] { --tone-bg: var(--color-ground); --tone-fg: var(--color-text); }
+  .cover[data-tone="cream"] { --tone-bg: var(--color-band); --tone-fg: var(--color-text); }
   .cover[data-tone="paper"] { --tone-bg: var(--color-surface); --tone-fg: var(--color-text); }
   .cover[data-tone="blue"] { --tone-bg: var(--color-accent); --tone-fg: var(--color-on-accent); }
 }

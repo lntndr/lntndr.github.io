@@ -29,7 +29,8 @@ const ratio = (tokens, a, b) => contrast(resolve(tokens, tokens[a]), resolve(tok
 for (const [scheme, tokens] of Object.entries(SCHEMES)) {
   test(`${scheme}: text on every ground and every cover tone reaches 4.5:1`, () => {
     const pairs = [
-      ["--color-text", "--color-ground"], // body, cream tile, selection
+      ["--color-text", "--color-ground"], // page, selection
+      ["--color-text", "--color-band"], // left band, cream tile
       ["--color-text", "--color-surface"], // code, paper tile, targeted note
       ["--color-on-tile-ink", "--color-tile-ink"], // ink tile
       ["--color-on-accent", "--color-accent"], // blue tile
@@ -50,13 +51,13 @@ test("dark: the blue accent reaches 3:1 on the ground", () => {
 });
 
 // Cream and paper tiles sit side by side in the mosaic: in dark they stay as far apart as in light.
-test("dark: ground and surface tiles stay as distinct as in light", () => {
-  const apart = (tokens) => ratio(tokens, "--color-ground", "--color-surface");
+test("dark: cream (band) and paper tiles stay as distinct as in light", () => {
+  const apart = (tokens) => ratio(tokens, "--color-band", "--color-surface");
   assert.ok(apart(dark) >= apart(light) - 0.01, `${apart(dark).toFixed(2)} vs ${apart(light).toFixed(2)}`);
 });
 
-// At night the ink tile keeps a shade of its own, apart from the ground and the paper tile around it.
-test("dark: the ink tile stands apart from the ground and the paper tile", () => {
-  assert.ok(ratio(dark, "--color-tile-ink", "--color-ground") >= 1.5, "from the ground");
+// At night the ink tile keeps a shade of its own, apart from the cream (band) and the paper tiles around it.
+test("dark: the ink tile stands apart from the cream and the paper tiles", () => {
+  assert.ok(ratio(dark, "--color-tile-ink", "--color-band") >= 1.5, "from the cream tile");
   assert.ok(ratio(dark, "--color-tile-ink", "--color-surface") >= 1.2, "from the paper tile");
 });
