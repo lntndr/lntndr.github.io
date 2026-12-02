@@ -459,6 +459,7 @@
   /* Subtitle of a post (front matter "subtitle"), under the title in the same hgroup. */
   .page-subtitle { margin: -0.75rem 0 1.75rem; font-size: 1.5rem; font-style: italic; line-height: 1.25; text-wrap: balance; }
   .reading__meta { margin: 0 0 0.4rem; font-size: 0.95rem; }
+  .reading__back { margin: 2.4em 0 0; }
 
   /* Prose: the body of a post and the elements Markdown writes into it. */
   .prose { font-size: 1.25rem; line-height: 1.4; }
@@ -598,10 +599,10 @@
     .margin-note img { margin-inline-start: auto; }
   }
 
-  /* Narrow columns hold few words per line, so hyphenation evens out the ragged edge. */
-  @media (max-width: 40rem) {
-    .prose { hyphens: auto; }
-  }
+  /* Hyphenation evens out the ragged edge, by the language of the page (lang). Only words of 6 letters or more break,
+     with at least 3 on each side (where hyphenate-limit-chars is supported). Headings break only where marked by hand. */
+  .prose { -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 6 3 3; }
+  .prose :is(h2, h3, h4) { -webkit-hyphens: manual; hyphens: manual; }
 
   @media (hover: hover) {
     .cover:hover { box-shadow: inset 0 0 0 0.5rem var(--tone-fg); }
