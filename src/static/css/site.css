@@ -208,10 +208,10 @@
 
 @layer block {
   /* Rail: the left column, with the circle, the name, the menu and, laid over it by the grid, the footer.
-     Scrolling (rail.js sets the --nav-lift and similar values on .with-rail; every one follows the scroll position,
+     Scrolling (rail.js sets --block-lift and similar values on .with-rail; every one follows the scroll position,
      without jumps): the menu and the footer rise and cover the name from below; then they push the circle,
-     which shrinks and moves left while the initials fade in beside it; then they slip under the pair,
-     cut along a line just below it. */
+     which shrinks and moves left while the initials fade in beside it; then they stop just below the pair
+     and fade out where they are, to fade back in, never moving, when they are wanted. */
   .rail {
     position: sticky;
     top: 0;
@@ -285,9 +285,8 @@
     align-self: stretch;
     margin-block: auto calc(2 * var(--font-size-small) * var(--line-height) + var(--stack-gap) + 1rem);
     text-align: center;
-    transform: translateY(calc(-1 * var(--nav-lift, 0px)));
-    /* Negative side insets leave room for the second level's ground, which reaches the rail's edges. */
-    clip-path: inset(var(--nav-cut, 0px) -0.75rem 0 -0.75rem);
+    transform: translateY(calc(-1 * var(--block-lift, 0px)));
+    transition: opacity 150ms ease;
   }
 
   /* Second level: the pages of the current section, a little smaller, long titles balanced over their lines,
@@ -312,8 +311,8 @@
     padding: 0 1rem 1.25rem;
     font-size: var(--font-size-small);
     text-align: center;
-    transform: translateY(calc(-1 * var(--colophon-lift, 0px)));
-    clip-path: inset(var(--colophon-cut, 0px) 0 0 0);
+    transform: translateY(calc(-1 * var(--block-lift, 0px)));
+    transition: opacity 150ms ease;
   }
 
   /* Short windows: smaller circle and name, then no name, so the name never meets the menu and the footer at the bottom. */
@@ -663,13 +662,20 @@
   .orbit[data-live] .orbit__live { display: block; }
   .rail__nav a:is([aria-current], [data-section]) { font-weight: 900; }
 
-  /* Focus on a link hidden by the condensed rail brings it back with a short slide instead (rail.js sets data-easing). */
-  .with-rail[data-easing] :is(.rail__nav, .colophon) { transition: transform 200ms ease, clip-path 200ms ease; }
+  /* The condensed rail with the menu put away (rail.js): faded out in its place. The links stay in the tab order,
+     and focus on one brings the menu back at once. */
+  .with-rail[data-rail-hidden] :is(.rail__nav, .colophon) { opacity: 0; pointer-events: none; }
   .with-rail[data-easing] .rail { transition: background-color 200ms ease; }
 
   @media (prefers-reduced-motion: reduce) {
-    .with-rail[data-easing] :is(.rail__nav, .colophon, .rail) { transition: none; }
+    :is(.rail__nav, .colophon), .with-rail[data-easing] .rail { transition: none; }
   }
+
+  /* A window too short for the full rail (rail.js measures it): the rail scrolls with the page instead of staying put,
+     the menu right under the name, the footer at the end of the column. Nothing is cut off or laid over the menu. */
+  .with-rail[data-rail-tall] .rail { position: static; height: auto; }
+  .with-rail[data-rail-tall] .rail__nav { margin-block-start: 0; }
+  .with-rail[data-rail-tall] .colophon { position: static; }
 
   /* Wide screens: the side note and its plain number replace the linked number and the list at the end.
      Both carry the hidden attribute in the HTML, so feeds and reader views show the notes once, at the end. */
