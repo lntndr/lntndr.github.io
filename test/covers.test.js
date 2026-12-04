@@ -475,16 +475,17 @@ test("inlined SVGs inherit color, stay private and refuse active content", () =>
 });
 
 test("graphic covers require a color, a media folder and a supported file", () => {
-  const input = "./src/dev/grafica.njk";
+  const input = "./test/fixtures/grafica.njk";
+  const root = "test/fixtures";
   const valid = { title: "Prova", graphic: "./media/colline.svg", color: "#1b98e0" };
-  const cover = graphicCover(valid, input);
+  const cover = graphicCover(valid, input, root);
   assert.equal(cover.text, INK);
   assert.match(cover.html, /class="cover__graphic"/);
-  assert.match(graphicCover({ ...valid, graphic: "./media/archi.webp", alt: "Archi" }, input).html, /src="\/dev\/media\/archi\.webp" alt="Archi"/);
-  assert.throws(() => graphicCover({ ...valid, color: undefined }, input), /richiede un colore/);
-  assert.throws(() => graphicCover({ ...valid, color: "#8f7f66" }, input), /non è leggibile/);
-  assert.throws(() => graphicCover({ ...valid, graphic: "./media/manca.svg" }, input), /non trovato/);
-  assert.throws(() => graphicCover({ ...valid, graphic: "../../package.json" }, input), /cartella media/);
+  assert.match(graphicCover({ ...valid, graphic: "./media/archi.webp", alt: "Archi" }, input, root).html, /src="\/media\/archi\.webp" alt="Archi"/);
+  assert.throws(() => graphicCover({ ...valid, color: undefined }, input, root), /richiede un colore/);
+  assert.throws(() => graphicCover({ ...valid, color: "#8f7f66" }, input, root), /non è leggibile/);
+  assert.throws(() => graphicCover({ ...valid, graphic: "./media/manca.svg" }, input, root), /non trovato/);
+  assert.throws(() => graphicCover({ ...valid, graphic: "../../package.json" }, input, root), /cartella media/);
 });
 
 test("photo settings need a description and valid focus and corner", () => {

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" fill="currentColor">
+  <circle cx="880" cy="170" r="92"/>
+  <path d="M0 520V360C150 280 280 275 430 345S730 430 900 340 1100 270 1200 310V520Z" opacity=".35"/>
+  <path d="M0 520V430C210 365 360 400 560 450S930 500 1200 395V520Z"/>
+</svg>

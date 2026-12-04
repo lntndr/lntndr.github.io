@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 460">
-  <defs><path id="segno" d="M0 460V230a110 110 0 0 1 220 0V460Z"/></defs>
-  <g fill="currentColor">
-    <use xlink:href="#segno" x="120"/>
-    <use xlink:href="#segno" x="400" opacity=".45"/>
-    <use xlink:href="#segno" x="680"/>
-    <use xlink:href="#segno" x="960" opacity=".45"/>
-  </g>
-</svg>

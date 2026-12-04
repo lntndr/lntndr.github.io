@@ -16,7 +16,7 @@ const name = rail?.querySelector('.rail__spine');
 const initials = rail?.querySelector('.rail__initials');
 const nav = rail?.querySelector('.rail__nav');
 const footer = document.querySelector('.colophon');
-const wide = matchMedia('(min-width: 40.0625rem)');
+const wide = matchMedia('(width > 40rem)');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 const SMALL = 3; // rem: the circle once condensed

@@ -13,20 +13,7 @@
 @font-face { font-family: "Cooper Hewitt"; src: url("/fonts/cooper-hewitt-latin-800-normal.woff2") format("woff2"); font-weight: 800 900; font-style: normal; font-display: swap; }
 @font-face { font-family: "Cooper Hewitt"; src: url("/fonts/cooper-hewitt-latin-800-italic.woff2") format("woff2"); font-weight: 800 900; font-style: italic; font-display: swap; }
 
-@font-face {
-  font-family: "Source Serif";
-  src: url("/fonts/SourceSerif4Variable-Roman.otf.woff2") format("woff2");
-  font-weight: 1 999;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Source Serif";
-  src: url("/fonts/SourceSerif4Variable-Italic.otf.woff2") format("woff2");
-  font-weight: 1 999;
-  font-style: italic;
-  font-display: swap;
-}
+/* ---------- Global: tokens and element defaults ---------- */
 
 @layer global {
   :root {
@@ -36,6 +23,7 @@
     --color-cream-light: #fef3da;
     --color-paper: #e5cda8;
     --color-blue: #1b98e0;
+    --color-white: #fff;
     /* The same site at night: a warm dark ground, cream ink a little dimmed, the blue unchanged. */
     --color-night: #1f1a14;
     --color-night-paper: #383026;
@@ -58,11 +46,18 @@
     --color-on-accent: var(--color-ink);
     --color-tile-ink: var(--color-text);
     --color-on-tile-ink: var(--color-band);
+    /* The circle in the rail, the same in both schemes (orbit.js reads these too). */
+    --color-orbit: var(--color-blue);
+    --color-on-orbit: var(--color-white);
     --color-image-ground: transparent;
     --photo-opacity: 1;
 
+    --font-base: "Cooper Hewitt", system-ui, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --font-size-small: 0.9rem;
+    --line-height: 1.4;
+    --stack-gap: 0.4rem;
     --rail-size: 10rem;
-    --font-base: "Cooper Hewitt", "Source Serif", Georgia, serif;
     color-scheme: light;
   }
 
@@ -93,7 +88,7 @@
     background: var(--color-ground);
     color: var(--color-text);
     font-family: var(--font-base);
-    line-height: 1.4;
+    line-height: var(--line-height);
     font-kerning: normal;
   }
 
@@ -114,24 +109,29 @@
   }
 }
 
+/* ---------- Composition: page layout, independent of content ---------- */
+
 @layer composition {
+  /* The left rail and the page column. Below 72rem the rail narrows; below 40rem it stacks above the page. */
   .with-rail {
     display: grid;
     grid-template-columns: var(--rail-size) minmax(0, 1fr);
     grid-template-rows: minmax(100vh, auto);
-    min-height: 100vh;
   }
 
   .page-column {
-    display: flex;
-    flex-direction: column;
     grid-column: 2;
     grid-row: 1 / -1;
     min-width: 0;
-    min-height: 100vh;
   }
 
-  .page-column > main { flex: 1; }
+  @media (width <= 72rem) {
+    .with-rail { --rail-size: 8rem; }
+  }
+
+  @media (width <= 40rem) {
+    .with-rail { display: block; }
+  }
 
   /* The free space around the column splits at the golden ratio: 0.618 before, 0.382 after. */
   .reading {
@@ -149,7 +149,7 @@
      side notes and captions. 66rem: the page column (viewport minus the 10rem rail) has at least 56rem,
      so 0.618 of its free space fits a 9rem column and its gap. The column widens with the window, up to 15rem;
      3.5rem keeps clear of the gap and the rail border. Below 72rem the rail narrows to 8rem, which only adds room. */
-  @media (min-width: 66rem) {
+  @media (width >= 66rem) {
     .reading {
       --margin-gap: 1.5rem;
       --margin-col: clamp(9rem, (100vw - 46rem) * 0.618 - 3.5rem, 15rem);
@@ -160,52 +160,38 @@
     .wide { clear: left; width: calc(100% - var(--margin-pull)); margin-inline-start: var(--margin-pull); }
   }
 
-  /* Inside a wide block or a margin note there is no margin left for a caption, so it stays under its image. */
-  :is(.wide, .margin-note) {
-    --figure-display: flex;
-    --caption-float: none;
-    --caption-width: auto;
-    --caption-margin: 0.4em 0 0;
-  }
-  .wide { --caption-align: start; }
-
+  /* Covers in a fixed rhythm: size depends on position, so the grid has no holes. */
   .mosaic {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-auto-rows: minmax(16rem, auto);
-    gap: 0;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  /* Fixed rhythm: size depends on position, so the grid has no holes. */
-  @media (min-width: 72.0625rem) {
+  @media (width > 72rem) {
     .mosaic > :nth-child(5n + 1) { grid-column: span 2; }
     .mosaic > :nth-child(5n + 1):last-child,
     .mosaic > :nth-child(5n + 3):last-child { grid-column: 1 / -1; }
     .mosaic > :nth-child(5n + 4):last-child { grid-column: span 2; }
   }
 
-  .stack { display: grid; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
-
-  @media (max-width: 72rem) {
-    .with-rail { --rail-size: 8rem; }
+  @media (width <= 72rem) {
     .mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .mosaic > :nth-child(3n + 1),
     .mosaic > :nth-child(3n + 2):last-child { grid-column: 1 / -1; }
   }
 
-  @media (max-width: 40rem) {
-    .with-rail { display: block; }
-    .page-column { min-height: 0; border-inline-end: 0; }
+  @media (width <= 40rem) {
     .mosaic { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(12rem, auto); }
     .mosaic > :nth-child(n) { grid-column: auto; }
-    :is(.rail__nav, .colophon) .stack { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
-    /* The open section takes a row of its own, its pages in a row under it. */
-    .rail__nav li:has(> .rail__sub) { flex-basis: 100%; }
   }
+
+  .stack { display: grid; gap: var(--stack-gap); margin: 0; padding: 0; list-style: none; }
 }
+
+/* ---------- Utility ---------- */
 
 @layer utility {
   .visually-hidden {
@@ -216,14 +202,16 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
-
-  .vertical-text {
-    writing-mode: vertical-rl;
-    transform: rotate(180deg);
-  }
 }
 
+/* ---------- Blocks ---------- */
+
 @layer block {
+  /* Rail: the left column, with the circle, the name, the menu and, laid over it by the grid, the footer.
+     Scrolling (rail.js sets the --nav-lift and similar values on .with-rail; every one follows the scroll position,
+     without jumps): the menu and the footer rise and cover the name from below; then they push the circle,
+     which shrinks and moves left while the initials fade in beside it; then they slip under the pair,
+     cut along a line just below it. */
   .rail {
     position: sticky;
     top: 0;
@@ -250,14 +238,31 @@
     gap: 1.5rem;
   }
 
-  /* The name hangs right under the circle; the footer takes the bottom of the rail. */
+  .orbit {
+    position: relative;
+    flex: none;
+    width: 7.5rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    transform: translateX(var(--orbit-shift, 0px)) scale(var(--orbit-scale, 1));
+    transform-origin: top left;
+  }
+
+  .orbit__still, .orbit__live { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .orbit__still > circle { fill: var(--color-orbit); }
+  .orbit__still g { fill: var(--color-on-orbit); }
+  .orbit__live { display: none; }
+
+  /* The name hangs right under the circle, read bottom to top; turned half a circle, its top edge is the bottom on screen. */
   .rail__spine {
     flex: none;
-    min-height: 0;
     margin: 0;
     font-size: 1.05rem;
     line-height: 1.1;
     white-space: nowrap;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    clip-path: inset(var(--name-cut, 0px) 0 0 0);
   }
 
   .rail__spine strong { display: block; font-size: 2rem; font-weight: 900; }
@@ -274,61 +279,26 @@
     pointer-events: none;
   }
 
-  .orbit {
-    position: relative;
-    display: block;
-    flex: none;
-    width: 7.5rem;
-    aspect-ratio: 1;
-    border-radius: 50%;
-  }
-
-  /* Short windows: smaller circle and name, then no name, so the name never meets the menu and the footer at the bottom. */
-  @media (min-width: 40.0625rem) and (max-height: 46rem) {
-    .orbit { width: 5rem; }
-    :is(.rail, .rail__head) { gap: 1rem; }
-    .rail__spine strong { font-size: 1.5rem; }
-  }
-
-  @media (min-width: 40.0625rem) and (max-height: 36rem) {
-    .rail__spine { display: none; }
-  }
-
-  .orbit__still, .orbit__live { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .orbit__still > circle { fill: var(--color-blue); }
-  .orbit__still g { fill: #fff; }
-  .orbit__live { display: none; }
-  .orbit[data-live] .orbit__live { display: block; }
-
-  /* The menu: at the bottom of the rail, just above the footer and at the same size as before.
-     The bottom margin leaves room for the footer, which the grid lays over the rail: its two lines, their gap and 1rem of space. */
+  /* The menu: at the bottom of the rail, just above the footer. The bottom margin leaves room for the footer,
+     which the grid lays over the rail: its two lines, their gap and 1rem of space. */
   .rail__nav {
     align-self: stretch;
-    margin-block: auto calc(2 * 0.9rem * 1.4 + 0.4rem + 1rem);
+    margin-block: auto calc(2 * var(--font-size-small) * var(--line-height) + var(--stack-gap) + 1rem);
     text-align: center;
-  }
-
-  /* Scrolling (rail.js sets the values on .with-rail; every one follows the scroll position, without jumps).
-     The menu and the footer rise and cover the name from below; then they push the circle, which shrinks and moves left
-     while the initials fade in beside it; then they slip under the pair, cut along a line just below it. */
-  .rail__nav {
     transform: translateY(calc(-1 * var(--nav-lift, 0px)));
     /* Negative side insets leave room for the second level's ground, which reaches the rail's edges. */
     clip-path: inset(var(--nav-cut, 0px) -0.75rem 0 -0.75rem);
   }
-  .colophon {
-    transform: translateY(calc(-1 * var(--colophon-lift, 0px)));
-    clip-path: inset(var(--colophon-cut, 0px) 0 0 0);
+
+  /* Second level: the pages of the current section, a little smaller, long titles balanced over their lines,
+     on the cover's paper (a deeper tone than the band's cream) from edge to edge of the rail. */
+  .rail__sub {
+    margin: 0.4rem -0.75rem 0;
+    padding: 0.5rem 0.75rem;
+    background: var(--color-surface);
+    font-size: var(--font-size-small);
+    text-wrap: balance;
   }
-  /* The name is turned half a circle, so its top edge is the bottom on screen. */
-  .rail__spine { clip-path: inset(var(--name-cut, 0px) 0 0 0); }
-  .orbit {
-    transform: translateX(var(--orbit-shift, 0px)) scale(var(--orbit-scale, 1));
-    transform-origin: top left;
-  }
-  /* Focus on a hidden link brings it back with a short slide instead. */
-  .with-rail[data-easing] :is(.rail__nav, .colophon) { transition: transform 200ms ease, clip-path 200ms ease; }
-  .with-rail[data-easing] .rail { transition: background-color 200ms ease; }
 
   /* Year, initials and links: the page footer, at the bottom of the left rail, centred on the circle and the name.
      It stays last in the HTML (a footer cannot sit inside the rail's header) and the grid places it over the rail. */
@@ -340,43 +310,83 @@
     grid-row: 1 / -1;
     align-self: end;
     padding: 0 1rem 1.25rem;
-    font-size: 0.9rem;
+    font-size: var(--font-size-small);
     text-align: center;
+    transform: translateY(calc(-1 * var(--colophon-lift, 0px)));
+    clip-path: inset(var(--colophon-cut, 0px) 0 0 0);
+  }
+
+  /* Short windows: smaller circle and name, then no name, so the name never meets the menu and the footer at the bottom. */
+  @media (width > 40rem) and (height <= 46rem) {
+    .orbit { width: 5rem; }
+    :is(.rail, .rail__head) { gap: 1rem; }
+    .rail__spine strong { font-size: 1.5rem; }
+  }
+
+  @media (width > 40rem) and (height <= 36rem) {
+    .rail__spine { display: none; }
+  }
+
+  /* Narrow screens: the rail becomes a header band above the page, the footer a band below it. */
+  @media (width <= 40rem) {
+    .rail {
+      position: static;
+      flex-flow: row wrap;
+      gap: 0.75rem 1rem;
+      height: auto;
+    }
+    .rail__head { flex: 1 1 auto; flex-direction: row; gap: 0.75rem 1rem; }
+    .rail__initials { display: none; }
+    .orbit { width: 5rem; }
+    .rail__spine { flex: 1 1 10rem; writing-mode: horizontal-tb; transform: none; }
+    .rail__nav { flex: 1 0 100%; margin: 0; text-align: start; }
+    .colophon {
+      position: static;
+      padding: 0.6rem 1rem;
+      border-block-start: 1px solid var(--color-rule);
+      text-align: start;
+    }
+    :is(.rail__nav, .colophon) .stack { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+    /* The open section takes a row of its own, its pages in a row under it. */
+    .rail__nav li:has(> .rail__sub) { flex-basis: 100%; }
   }
 
   /* Index of the sections: in the bottom right corner of the page column, over the free space beside the text. */
-  .toc-room { grid-column: 2; grid-row: 1 / -1; z-index: 1; display: grid; align-items: end; justify-items: end; pointer-events: none; }
+  .toc-room {
+    z-index: 1;
+    grid-column: 2;
+    grid-row: 1 / -1;
+    display: grid;
+    align-items: end;
+    justify-items: end;
+    pointer-events: none;
+  }
 
   .toc {
     position: sticky;
     bottom: 0;
     width: 10rem;
-    pointer-events: auto;
     padding: 0.75rem 1rem 1.25rem;
     border-block-start: 1px solid var(--color-rule);
     background: var(--color-ground);
-    font-size: 0.9rem;
+    font-size: var(--font-size-small);
+    pointer-events: auto;
   }
 
   .toc summary { font-weight: 900; cursor: pointer; }
   /* Leaves room for the menu above, so a long index scrolls instead of covering it. */
   .toc ol { margin-block-start: 0.6rem; max-height: calc(100vh - 16rem); overflow-y: auto; }
 
+  @media (width <= 40rem) {
+    .toc { position: static; width: auto; padding: 0.6rem 1rem; border-block-start: 0; border-block-end: 1px solid var(--color-rule); }
+  }
+
+  /* Links in the rail, the footer and the index: lighter, underlined on hover only. */
   :is(.rail__nav, .colophon, .toc) a { font-weight: 500; text-decoration: none; }
   :is(.rail__nav, .colophon, .toc) a:hover { text-decoration: underline; }
-  .rail__nav a:is([aria-current], [data-section]) { font-weight: 900; }
-
-  /* Second level: the pages of the current section, a little smaller, long titles balanced over their lines,
-     on the cover's paper (a deeper tone than the band's cream) from edge to edge of the rail. */
-  .rail__sub {
-    margin: 0.4rem -0.75rem 0;
-    padding: 0.5rem 0.75rem;
-    background: var(--color-surface);
-    font-size: 0.9rem;
-    text-wrap: balance;
-  }
   .rail__sub a { font-weight: 400; }
 
+  /* Cover: a tile in the mosaic, its whole surface a link to the post. */
   .cover {
     --tone-bg: var(--color-band);
     --tone-fg: var(--color-text);
@@ -392,25 +402,16 @@
     transition: box-shadow 140ms ease;
   }
 
+  .cover:focus-within { box-shadow: inset 0 0 0 0.5rem var(--tone-fg); }
+
+  @media (hover: hover) {
+    .cover:hover { box-shadow: inset 0 0 0 0.5rem var(--tone-fg); }
+  }
+
   .cover__title {
     align-self: start;
     margin: 0;
     font-size: clamp(1.5rem, 2.6vw, 2.4rem);
-    font-weight: 900;
-    line-height: 1;
-    text-transform: lowercase;
-    overflow-wrap: anywhere;
-    hyphens: manual;
-  }
-
-  :is(.cover__title, .page-title) { text-wrap: balance; }
-
-  /* Only long words may break, so short ones move whole to the next line. */
-  @supports (hyphenate-limit-chars: 14 5 5) {
-    :is(.cover__title, .page-title) {
-      hyphens: auto;
-      hyphenate-limit-chars: 14 5 5;
-    }
   }
 
   .cover__title a { font-weight: inherit; text-decoration: none; }
@@ -432,6 +433,32 @@
   .cover__rings { opacity: 0.38; }
   .cover__ground { opacity: 0.2; }
 
+  /* The ground under a photo is the page ground, so a dimmed photo darkens evenly instead of taking the tile's tone. */
+  .cover__photo {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--color-ground);
+  }
+
+  .cover__photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--photo-focus, 50% 50%);
+    opacity: var(--photo-opacity);
+  }
+
+  .cover__label {
+    display: grid;
+    gap: 0.4rem;
+    max-width: 85%;
+    padding: 0.6rem 0.8rem;
+    background: var(--tone-bg);
+  }
+
+  /* Under the mosaic: the link to the whole archive. */
   .more { margin: 0; padding: 1rem clamp(1rem, 3vw, 2rem); border-block-start: 1px solid var(--color-rule); }
 
   .year-band {
@@ -444,34 +471,51 @@
 
   section + section > .year-band { border-block-start: 1px solid var(--color-rule); }
 
-  .page-title {
-    margin: 0 0 1.5rem;
-    font-size: clamp(2.25rem, 6vw, 4rem);
+  /* Titles of tiles and pages: heavy, lowercase, balanced; long words break only where marked by hand. */
+  :is(.cover__title, .page-title) {
     font-weight: 900;
     line-height: 1;
     text-transform: lowercase;
+    text-wrap: balance;
     overflow-wrap: anywhere;
     hyphens: manual;
+  }
+
+  /* Where the limit is supported, only long words may break, so short ones move whole to the next line. */
+  @supports (hyphenate-limit-chars: 14 5 5) {
+    :is(.cover__title, .page-title) {
+      hyphens: auto;
+      hyphenate-limit-chars: 14 5 5;
+    }
+  }
+
+  .page-title {
+    margin: 0 0 1.5rem;
+    font-size: clamp(2.25rem, 6vw, 4rem);
   }
 
   .page-title a { font-weight: inherit; text-decoration: none; }
 
   /* Subtitle of a post (front matter "subtitle"), under the title in the same hgroup. */
   .page-subtitle { margin: -0.75rem 0 1.75rem; font-size: 1.5rem; font-style: italic; line-height: 1.25; text-wrap: balance; }
-  .reading__meta { margin: 0 0 0.4rem; font-size: 0.95rem; }
-  .reading__back { margin: 2.4em 0 0; }
+  .page-meta { margin: 0 0 0.4rem; font-size: 0.95rem; }
+  .page-back { margin: 2.4em 0 0; }
 
-  /* Prose: the body of a post and the elements Markdown writes into it. */
-  .prose { font-size: 1.25rem; line-height: 1.4; }
+  /* Prose: the body of a post and the elements Markdown writes into it.
+     Hyphenation evens out the ragged edge, by the language of the page (lang). Only words of 6 letters or more break,
+     with at least 3 on each side (where hyphenate-limit-chars is supported). Headings break only where marked by hand. */
+  .prose { font-size: 1.25rem; hyphens: auto; hyphenate-limit-chars: 6 3 3; }
+  .prose :is(h2, h3, h4) { hyphens: manual; }
+  .prose > :first-child { margin-block-start: 0; }
+  .prose > :last-child { margin-block-end: 0; }
+
   /* Paragraphs in the Italian book manner: no space between them, a 1em indent on the first line.
      The first paragraph after a heading, a break or a block starts flush; after a margin note the text goes on, so it indents.
      Blocks (lists, quotes, figures, tables, code) keep space above and below. */
   .prose p { margin: 0; }
   :is(.prose, .prose blockquote) > :is(p, .margin-note) + p { text-indent: 1em; }
-  .prose > :first-child { margin-block-start: 0; }
-  .prose > :last-child { margin-block-end: 0; }
-  .prose h2[id] { scroll-margin-block-start: 1.5rem; }
-  .prose h2 { margin: 1.6em 0 0.4em; font-size: 1.625rem; font-weight: 900; line-height: 1.1; }
+
+  .prose h2 { margin: 1.6em 0 0.4em; font-size: 1.625rem; font-weight: 900; line-height: 1.1; scroll-margin-block-start: 1.5rem; }
   .prose :is(ul, ol) { --list-indent: 1.75rem; margin: 0.6em 0; padding-inline-start: var(--list-indent); }
   .prose blockquote { margin: 1em 0; padding-inline-start: 1rem; border-inline-start: 3px solid var(--color-accent); font-style: italic; }
   .prose img { display: block; max-width: 100%; height: auto; background: var(--color-image-ground); }
@@ -483,21 +527,22 @@
   .prose hr { margin: 2em 0; border: 0; text-align: center; }
   .prose hr::after { content: "–" / ""; }
 
-  /* Tables: rules above, below and under the header only, figures in tabular widths. */
+  /* Tables: rules above, below and under the header only, figures in tabular widths.
+     Cells keep whole words and a minimum width: a table too wide for the column scrolls (.table-scroll) instead of breaking up. */
   .prose table { border-collapse: collapse; border-block: 1px solid var(--color-rule); font-size: 1rem; font-variant-numeric: tabular-nums; }
-  /* Cells keep whole words and a minimum width: a table too wide for the column scrolls instead of breaking up. */
   .prose :is(th, td) { min-width: 5em; padding: 0.3em 0.8em; text-align: start; vertical-align: baseline; hyphens: manual; }
   .prose :is(th, td):first-child { padding-inline-start: 0; }
   .prose thead th { border-block-end: 1px solid var(--color-rule); font-weight: 700; }
+  .table-scroll { margin: 1em 0; overflow-x: auto; }
 
   /* Code: the system's monospace; blocks on paper, scrolling on their own when a line is too long. */
-  .prose code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.8em; }
+  .prose code { font-family: var(--font-mono); font-size: 0.8em; }
   .prose pre { margin: 1em 0; padding: 0.8em 1em; overflow-x: auto; background: var(--color-surface); font-size: 0.95rem; line-height: 1.45; }
   .prose pre code { font-size: 0.85em; }
 
   /* On wide screens the section headings hang in the margin column (its geometry is set on .reading),
      and a rule marks the section inside the reading column. */
-  @media (min-width: 66rem) {
+  @media (width >= 66rem) {
     /* Contains the last side notes, so they never run past the end of the post. */
     .prose::after { content: ""; display: block; clear: both; }
 
@@ -525,17 +570,25 @@
   /* Figure: an image and its caption. The caption comes first in the HTML; here it goes under the image,
      and on wide screens into the margin column, level with the top of the image. */
   .figure { display: flex; flex-direction: column; margin: 1em 0; }
-  .figure > figcaption { order: 1; margin-block-start: 0.4em; font-size: 0.9rem; line-height: 1.35; }
+  .figure > figcaption { order: 1; margin-block-start: 0.4em; font-size: var(--font-size-small); line-height: 1.35; }
+
+  /* Inside a wide block or a margin note there is no margin left for a caption, so it stays under its image. */
+  :is(.wide, .margin-note) {
+    --figure-display: flex;
+    --caption-float: none;
+    --caption-width: auto;
+    --caption-margin: 0.4em 0 0;
+  }
+  .wide { --caption-align: start; }
 
   /* Quote: a quotation with its attribution, the author under it and flush right. After .prose blockquote, which it adjusts. */
   .quote { margin: 1em 0; }
   .quote > blockquote { margin: 0; }
   .quote > figcaption { margin-block-start: 0.4em; font-size: 1rem; text-align: end; }
 
-  .table-scroll { margin: 1em 0; overflow-x: auto; }
-
-  /* Margin note: below 70rem a small aside in the text, set off by a thin rule; on wide screens, in the margin column. */
-  .margin-note { margin: 0.6em 0; padding-inline-start: 1rem; border-inline-start: 1px solid var(--color-rule); font-size: 0.9rem; line-height: 1.35; }
+  /* Margin note ("::: margine"): a note without a number, or a small figure. Below 70rem a small aside in the text,
+     set off by a thin rule; on wide screens in the margin column, beside the paragraph that follows it. */
+  .margin-note { margin: 0.6em 0; padding-inline-start: 1rem; border-inline-start: 1px solid var(--color-rule); font-size: var(--font-size-small); line-height: 1.35; }
   .margin-note p { margin: 0 0 0.5em; }
   .margin-note > :last-child { margin-block-end: 0; }
   /* Margin figures are small by nature: in the text too they keep the size they would have in the margin. */
@@ -550,12 +603,12 @@
   .notes__list { margin: 0; padding-inline-start: 1.5em; }
   .notes__list li { margin-block-end: 0.5em; }
   .notes__list p { margin: 0; }
-  .notes__back { text-decoration: none; }
   .notes__list li:target { background: var(--color-surface); }
+  .notes__back { text-decoration: none; }
 
   /* Side notes and captions join the margin column from 70rem, where it is at least 11rem wide;
      below that a 9rem column breaks them every few words and pushes them away from their line. */
-  @media (min-width: 70rem) {
+  @media (width >= 70rem) {
     /* A note hangs beside its line, flush right towards the text like the headings; a later note waits below the one before it.
        --indent cancels the inset of blockquotes and lists, so every note lines up with the headings. */
     .sidenote {
@@ -564,7 +617,7 @@
       clear: left;
       width: var(--margin-col);
       margin: 0.25rem 0 0.75rem calc(var(--margin-pull) - var(--indent, 0px));
-      font-size: 0.9rem;
+      font-size: var(--font-size-small);
       font-style: normal;
       line-height: 1.35;
       text-align: end;
@@ -585,7 +638,6 @@
       text-align: var(--caption-align, end);
     }
 
-    /* "::: margine": a note without a number, or a small figure, beside the paragraph that follows it. */
     .margin-note {
       float: left;
       clear: left;
@@ -599,48 +651,29 @@
     .margin-note img { margin-inline-start: auto; }
   }
 
-  /* Hyphenation evens out the ragged edge, by the language of the page (lang). Only words of 6 letters or more break,
-     with at least 3 on each side (where hyphenate-limit-chars is supported). Headings break only where marked by hand. */
-  .prose { -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 6 3 3; }
-  .prose :is(h2, h3, h4) { -webkit-hyphens: manual; hyphens: manual; }
-
-  @media (hover: hover) {
-    .cover:hover { box-shadow: inset 0 0 0 0.5rem var(--tone-fg); }
-  }
-
-  .cover:focus-within { box-shadow: inset 0 0 0 0.5rem var(--tone-fg); }
-
-  @media (max-width: 40rem) {
-    .rail {
-      position: static;
-      flex-flow: row wrap;
-      gap: 0.75rem 1rem;
-      height: auto;
-    }
-    .rail__head { flex: 1 1 auto; flex-direction: row; gap: 0.75rem 1rem; }
-    .rail__initials { display: none; }
-    .rail__spine { flex: 1 1 10rem; writing-mode: horizontal-tb; transform: none; }
-    .orbit { width: 5rem; }
-    .rail__nav { flex: 1 0 100%; margin: 0; text-align: start; }
-    .toc { position: static; width: auto; padding: 0.6rem 1rem; border-block-start: 0; border-block-end: 1px solid var(--color-rule); }
-    .colophon {
-      position: static;
-      padding: 0.6rem 1rem;
-      text-align: start;
-      border-block-start: 1px solid var(--color-rule);
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .cover { transition: none; }
-    .with-rail[data-easing] :is(.rail__nav, .colophon, .rail) { transition: none; }
   }
 }
 
+/* ---------- Exceptions: variants and states, set by data attributes and ARIA ---------- */
+
 @layer exception {
+  /* Rail: the live circle once orbit.js runs; the current page and section in the menu. */
+  .orbit[data-live] .orbit__live { display: block; }
+  .rail__nav a:is([aria-current], [data-section]) { font-weight: 900; }
+
+  /* Focus on a link hidden by the condensed rail brings it back with a short slide instead (rail.js sets data-easing). */
+  .with-rail[data-easing] :is(.rail__nav, .colophon) { transition: transform 200ms ease, clip-path 200ms ease; }
+  .with-rail[data-easing] .rail { transition: background-color 200ms ease; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .with-rail[data-easing] :is(.rail__nav, .colophon, .rail) { transition: none; }
+  }
+
   /* Wide screens: the side note and its plain number replace the linked number and the list at the end.
      Both carry the hidden attribute in the HTML, so feeds and reader views show the notes once, at the end. */
-  @media (min-width: 70rem) {
+  @media (width >= 70rem) {
     .note-ref__link, .notes { display: none; }
     .note-ref__num[hidden] { display: inline; }
     .sidenote[hidden] { display: block; }
@@ -650,14 +683,8 @@
   .quote[data-kind="epigraph"] { margin-block-end: 2.4em; }
   .quote[data-kind="epigraph"] > blockquote { padding: 0; border: 0; font-size: 1.15em; }
 
-  .mosaic[data-rhythm="even"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .mosaic[data-rhythm="even"] > :nth-child(n) { grid-column: auto; }
-  .mosaic[data-rhythm="even"] .cover[data-kind="pattern"] > .cover__meta { align-self: start; }
-
-  @media (max-width: 40rem) {
-    .mosaic[data-rhythm="even"] { grid-auto-rows: minmax(8rem, auto); }
-  }
-
+  /* Covers with a drawing, a graphic or a photo: the image fills the tile behind the text, so the title link
+     can still cover the whole tile, and the text sits on blocks of the tile's tone. */
   .cover:is([data-kind="pattern"], [data-kind="graphic"], [data-kind="photo"]) {
     isolation: isolate;
     gap: 0;
@@ -665,7 +692,16 @@
     overflow: hidden;
   }
 
-  /* The drawing sits behind the text, so the title link can still cover the whole tile. */
+  /* The hover and focus frame, drawn again above the image. */
+  .cover:is([data-kind="pattern"], [data-kind="graphic"], [data-kind="photo"])::after {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    box-shadow: inherit;
+    pointer-events: none;
+  }
+
   .cover[data-kind="pattern"] > .cover__pattern { z-index: -1; }
 
   .cover[data-kind="graphic"] > .cover__graphic {
@@ -678,8 +714,7 @@
     height: auto;
   }
 
-  .cover:is([data-kind="pattern"], [data-kind="graphic"]) > .cover__title,
-  .cover:is([data-kind="pattern"], [data-kind="graphic"]) > .cover__meta {
+  .cover:is([data-kind="pattern"], [data-kind="graphic"]) > :is(.cover__title, .cover__meta) {
     justify-self: start;
     max-width: 85%;
     padding: 0.6rem 0.8rem;
@@ -688,47 +723,13 @@
 
   .cover[data-kind="photo"] { grid-template-rows: 1fr; }
 
-  /* The ground under a photo is the page ground, so a dimmed photo darkens evenly instead of taking the tile's tone. */
-  .cover__photo {
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    background: var(--color-ground);
-  }
-
-  .cover__photo img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: var(--photo-focus, 50% 50%);
-    opacity: var(--photo-opacity);
-  }
-
-  .cover__label {
-    display: grid;
-    gap: 0.4rem;
-    max-width: 85%;
-    padding: 0.6rem 0.8rem;
-    background: var(--tone-bg);
-  }
-
   .cover[data-label^="top"] > .cover__label { align-self: start; }
   .cover[data-label^="bottom"] > .cover__label { align-self: end; }
   .cover[data-label$="left"] > .cover__label { justify-self: start; }
   .cover[data-label$="right"] > .cover__label { justify-self: end; }
 
-  .cover:is([data-kind="pattern"], [data-kind="graphic"], [data-kind="photo"])::after {
-    content: "";
-    position: absolute;
-    z-index: 2;
-    inset: 0;
-    box-shadow: inherit;
-    pointer-events: none;
-  }
-
+  /* Tones; cream is the default set on .cover. */
   .cover[data-tone="ink"] { --tone-bg: var(--color-tile-ink); --tone-fg: var(--color-on-tile-ink); }
-  .cover[data-tone="cream"] { --tone-bg: var(--color-band); --tone-fg: var(--color-text); }
   .cover[data-tone="paper"] { --tone-bg: var(--color-surface); --tone-fg: var(--color-text); }
   .cover[data-tone="blue"] { --tone-bg: var(--color-accent); --tone-fg: var(--color-on-accent); }
 }

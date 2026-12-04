@@ -11,7 +11,6 @@ import { figures } from "./lib/figures.js";
 import { quotes } from "./lib/quotes.js";
 import { headingIds, sectionsFrom } from "./lib/sections.js";
 import { smartApostrophes } from "./lib/typography.js";
-import photoSamples from "./src/_data/photoSamples.js";
 
 const dateFormatter = new Intl.DateTimeFormat("it-IT", {
   day: "numeric",
@@ -26,10 +25,8 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/static": "/" });
   // Photo masters stay out of the published site: only their generated sizes are served.
   const publicMedia = { filter: ["**/*.svg", "**/*.webp"] };
-  const showsDrafts = process.env.ELEVENTY_RUN_MODE !== "build" || Boolean(process.env.INCLUDE_DRAFTS);
   eleventyConfig.addPassthroughCopy({ "src/blog/posts/media": "blog/posts/media" }, publicMedia);
-  if (showsDrafts) eleventyConfig.addPassthroughCopy({ "src/dev/media": "dev/media" }, publicMedia);
-  eleventyConfig.on("eleventy.before", () => checkMasters(["src/blog/posts/media", "src/dev/media"]));
+  eleventyConfig.on("eleventy.before", () => checkMasters(["src/blog/posts/media"]));
 
   const photoCovers = new Map();
   const photoKey = (inputPath, title) => `${inputPath}\n${title}`;
@@ -49,9 +46,6 @@ export default function (eleventyConfig) {
     const posts = api.getFilteredByGlob("src/blog/posts/*.md").reverse();
     for (const post of posts) {
       if (resolveCover(post.data) === "photo") await preparePhoto(post.data, post.inputPath);
-    }
-    if (showsDrafts) {
-      for (const sample of photoSamples) await preparePhoto(sample, "./src/dev/fotografia.njk");
     }
     return posts;
   });

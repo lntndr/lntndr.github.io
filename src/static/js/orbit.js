@@ -7,7 +7,9 @@ if (orbit && !still.matches) {
   const ctx = canvas.getContext('2d');
   const trail = document.createElement('canvas');
   const trailCtx = trail.getContext('2d');
-  const blue = getComputedStyle(orbit).getPropertyValue('--color-blue').trim();
+  const style = getComputedStyle(orbit);
+  const blue = style.getPropertyValue('--color-orbit').trim();
+  const white = style.getPropertyValue('--color-on-orbit').trim();
   let size = 0;
   let visible = true;
   let frame = 0;
@@ -56,7 +58,7 @@ if (orbit && !still.matches) {
     ctx.drawImage(trail, 0, 0, 200, 200);
     ctx.restore();
 
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = white;
     for (let m = 1; m <= 7; m++) {
       ctx.beginPath();
       ctx.arc(...point(base * m), 6, 0, Math.PI * 2);
