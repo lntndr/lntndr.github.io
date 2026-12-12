@@ -6,16 +6,22 @@
     "validate": "node scripts/validate.mjs",
     "test": "node --test",
     "photo:prepare": "node scripts/prepare-photo.mjs",
-    "a11y": "node scripts/a11y.mjs"
+    "a11y": "node scripts/a11y.mjs",
+    "map:prepare": "node scripts/prepare-map.mjs"
   },
   "devDependencies": {
     "@11ty/eleventy": "3.1.8",
     "@11ty/eleventy-img": "7.1.1",
     "@11ty/eleventy-plugin-rss": "3.1.0",
     "axe-core": "4.14.1",
+    "d3-geo": "3.1.2",
     "markdown-it-container": "4.0.0",
     "markdown-it-footnote": "4.0.0",
+    "shapefile": "0.6.6",
     "sharp": "0.35.5",
+    "topojson-client": "3.1.0",
+    "topojson-server": "3.0.1",
+    "topojson-simplify": "3.0.3",
     "vnu-jar": "26.11.20"
   },
   "type": "module",

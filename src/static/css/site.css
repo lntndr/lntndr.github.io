@@ -133,7 +133,9 @@
     grid-template-rows: minmax(100vh, auto);
   }
 
+  /* Clips what a full-width block (the map) overflows by a classic scrollbar's width; clip, unlike hidden, keeps sticky working. */
   .page-column {
+    overflow-x: clip;
     grid-column: 2;
     grid-row: 1 / -1;
     min-width: 0;
@@ -513,6 +515,8 @@
   .page-subtitle { margin: -0.75rem 0 1.75rem; font-size: 1.5rem; font-style: italic; line-height: 1.25; text-wrap: balance; }
   .page-meta { margin: 0 0 0.4rem; font-size: 0.95rem; }
   .page-back { margin: 2.4em 0 0; }
+  .page-credits { margin: 2.4em 0 0; font-size: var(--font-size-small); }
+  .page-credits + .page-credits { margin-block-start: 0.4em; }
 
   /* Prose: the body of a post and the elements Markdown writes into it.
      Hyphenation evens out the ragged edge, by the language of the page (lang). Only words of 6 letters or more break,
@@ -625,6 +629,55 @@
     .prose .scheda h2::after { content: none; }
     .scheda > :not(h2) { grid-column: 2; }
   }
+
+  /* Map (made by scripts/prepare-map.mjs): an SVG with no colours of its own, only the roles, so it follows the theme,
+     and the places in HTML over it, so dot and text keep their size at any width.
+     As wide as the page column: it steps back by the reading column's offset, the same sum as on .reading
+     but on the page column's width (the viewport less the rail; vw, as the validator lacks container units)
+     instead of the reading column's. A classic scrollbar makes vw a little too wide: .page-column clips the excess.
+     Strokes keep their width whatever the scale (an attribute in the SVG: the validator lacks the property). */
+  .mappa {
+    position: relative;
+    clear: both;
+    --page-width: calc(100vw - var(--rail-size));
+    width: var(--page-width);
+    margin: 2.4em 0 2.4em calc(-1 * max(
+      var(--reading-gutter),
+      min((var(--page-width) - var(--reading-measure)) * 0.618, var(--page-width) - var(--reading-measure) - var(--reading-gutter))
+    ));
+  }
+  @media (width <= 40rem) {
+    .mappa { --page-width: 100vw; }
+  }
+  .mappa__svg { display: block; width: 100%; height: auto; }
+  .mappa__mare { fill: var(--color-band); }
+  .mappa__terra { fill: var(--color-ground); }
+  .mappa__confini, .mappa__costa { fill: none; stroke-width: 1px; stroke-linejoin: round; }
+  .mappa__confini { stroke: var(--color-rule); }
+  .mappa__costa { stroke: var(--color-text); }
+  /* A place: its dot sits on the point (--x, --y), the name on the side given by data-lato. */
+  .mappa__luogo {
+    --dot: 0.6rem;
+    position: absolute;
+    inset-inline-start: var(--x);
+    inset-block-start: var(--y);
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    font-size: var(--font-size-small);
+    line-height: 1;
+    white-space: nowrap;
+    translate: calc(var(--dot) / -2) -50%;
+  }
+  .mappa__luogo::before {
+    content: "";
+    flex: none;
+    width: var(--dot);
+    height: var(--dot);
+    border-radius: 50%;
+    background: var(--color-accent);
+  }
+  .mappa__luogo[data-lato="ovest"] { flex-direction: row-reverse; translate: calc(-100% + var(--dot) / 2) -50%; }
 
   /* Notes: a number in the text and a list at the end; on wide screens a side note in the margin column instead
      (which of the two shows is an exception, see the exception layer). */
