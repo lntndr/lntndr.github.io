@@ -3,9 +3,13 @@ title: Tempo degli uomini, tempo del cielo
 menu: Tempo degli uomini
 # Nunjucks only for the map include below; the text must not contain {{, {% or {#.
 templateEngineOverride: njk,md
+# The map zooms in on scroll (css/scroll.css).
+stili: [scroll]
 crediti:
   - testo: "Confini amministrativi: ISTAT, CC BY 4.0"
     url: https://www.istat.it/notizia/confini-delle-unita-amministrative-a-fini-statistici-al-1-gennaio-2018-2/
+  - testo: "Laghi e località: ISTAT, basi territoriali 2011, CC BY 4.0"
+    url: https://www.istat.it/notizia/basi-territoriali-e-variabili-censuarie/
 ---
 
 ::: scheda

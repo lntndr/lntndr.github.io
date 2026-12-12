@@ -147,10 +147,13 @@
 
   @media (width <= 40rem) {
     .with-rail { display: block; }
+    .reading { --page-width: 100vw; }
   }
 
   /* The free space around the column splits at the golden ratio: 0.618 before, 0.382 after. */
+  /* --page-width: the page column's width (the viewport less the rail), for blocks as wide as the page (the map). */
   .reading {
+    --page-width: calc(100vw - var(--rail-size));
     --reading-gutter: clamp(1rem, 4vw, 3rem);
     --reading-measure: 36rem;
     width: min(100% - 2 * var(--reading-gutter), var(--reading-measure));
@@ -633,34 +636,50 @@
   /* Map (made by scripts/prepare-map.mjs): an SVG with no colours of its own, only the roles, so it follows the theme,
      and the places in HTML over it, so dot and text keep their size at any width.
      As wide as the page column: it steps back by the reading column's offset, the same sum as on .reading
-     but on the page column's width (the viewport less the rail; vw, as the validator lacks container units)
+     but on the page column's width (--page-width on .reading; vw, as the validator lacks container units)
      instead of the reading column's. A classic scrollbar makes vw a little too wide: .page-column clips the excess.
      Strokes keep their width whatever the scale (an attribute in the SVG: the validator lacks the property). */
   .mappa {
-    position: relative;
     clear: both;
-    --page-width: calc(100vw - var(--rail-size));
     width: var(--page-width);
     margin: 2.4em 0 2.4em calc(-1 * max(
       var(--reading-gutter),
       min((var(--page-width) - var(--reading-measure)) * 0.618, var(--page-width) - var(--reading-measure) - var(--reading-gutter))
     ));
   }
-  @media (width <= 40rem) {
-    .mappa { --page-width: 100vw; }
+  /* The scene: the map and its places, zoomed by --zoom-t (0 = whole map, 1 = --mappa-zoom times, the focus
+     --fuoco-x/y moved to the centre). Every point p goes to centre + (p − focus) × scale; with --zoom-t at 0
+     (no scroll animation) the map is whole and still. The animation is in css/scroll.css, loaded by this page only. */
+  .mappa__scena {
+    --mappa-zoom: 3;
+    --scala: calc(1 + (var(--mappa-zoom) - 1) * var(--zoom-t, 0));
+    --centro-x: calc(var(--fuoco-x) + (50% - var(--fuoco-x)) * var(--zoom-t, 0));
+    --centro-y: calc(var(--fuoco-y) + (50% - var(--fuoco-y)) * var(--zoom-t, 0));
+    position: relative;
+    overflow: clip;
   }
-  .mappa__svg { display: block; width: 100%; height: auto; }
+  .mappa__svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    transform-origin: 0 0;
+    translate: calc(var(--centro-x) - var(--fuoco-x) * var(--scala)) calc(var(--centro-y) - var(--fuoco-y) * var(--scala));
+    scale: var(--scala);
+  }
   .mappa__mare { fill: var(--color-band); }
   .mappa__terra { fill: var(--color-ground); }
-  .mappa__confini, .mappa__costa { fill: none; stroke-width: 1px; stroke-linejoin: round; }
+  /* The zoom scales the whole SVG, strokes too (non-scaling-stroke ignores a CSS scale): divide them back. */
+  .mappa__confini, .mappa__costa { fill: none; stroke-width: calc(1px / var(--scala)); stroke-linejoin: round; }
+  /* Lakes: water like the sea, without a shore line. */
+  .mappa__laghi { fill: var(--color-band); }
   .mappa__confini { stroke: var(--color-rule); }
   .mappa__costa { stroke: var(--color-text); }
-  /* A place: its dot sits on the point (--x, --y), the name on the side given by data-lato. */
+  /* A place: its dot sits on the point (--x, --y), carried by the zoom; the name on the side given by data-lato. */
   .mappa__luogo {
     --dot: 0.6rem;
     position: absolute;
-    inset-inline-start: var(--x);
-    inset-block-start: var(--y);
+    inset-inline-start: calc(var(--centro-x) + (var(--x) - var(--fuoco-x)) * var(--scala));
+    inset-block-start: calc(var(--centro-y) + (var(--y) - var(--fuoco-y)) * var(--scala));
     display: flex;
     align-items: center;
     gap: 0.4em;
@@ -678,7 +697,18 @@
     background: var(--color-accent);
   }
   .mappa__luogo[data-lato="ovest"] { flex-direction: row-reverse; translate: calc(-100% + var(--dot) / 2) -50%; }
-
+  /* The capital: the name in capitals, a ring around the dot like a small target. */
+  .mappa__luogo[data-rango="capitale"] { gap: 0.7em; text-transform: uppercase; letter-spacing: 0.05em; }
+  .mappa__luogo[data-rango="capitale"]::before {
+    box-shadow: 0 0 0 0.2rem var(--color-ground), 0 0 0 0.3rem var(--color-accent);
+  }
+  /* Minor places: a smaller dot and name, fading in over the second half of the zoom (hidden on the whole map,
+     where they would crowd Città della Pieve). */
+  .mappa__luogo[data-rango="minore"] {
+    --dot: 0.4rem;
+    font-size: 0.75rem;
+    opacity: calc(var(--zoom-t, 0) * 2 - 1);
+  }
   /* Notes: a number in the text and a list at the end; on wide screens a side note in the margin column instead
      (which of the two shows is an exception, see the exception layer). */
   .note-ref { font-size: 0.7em; line-height: 0; }

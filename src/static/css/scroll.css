@@ -1,0 +1,64 @@
+/* Scroll-driven animations, loaded only by the pages that set `stili: [scroll]` in front matter (see base.njk).
+   Kept apart from site.css because the validator does not know these rules yet: scripts/validate.mjs checks
+   this file too, and forgives only the names listed there. Without support, or with reduced motion,
+   nothing here applies and the pages stay still. */
+
+/* The map's zoom (see .mappa__scena in site.css): registered so that it can be animated, 0 when nothing animates it. */
+@property --zoom-t {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@layer block {
+  /* Scroll zoom with the page frozen. The map becomes a track --corsa taller than its scene; the scene sticks in the
+     middle of the window. While the scroll crosses that extra length, the zoom runs and the text above and below
+     is carried along by exactly the scroll (translate), so the whole window stands still: text, map, text.
+     The range starts when the track's top reaches the scene's sticky top: "cover" starts with the track's top at the
+     window's bottom, so that is (100vh + scene) / 2 later. The text before the map ends --corsa lower, the text after
+     starts --corsa higher: both land where the page lays them out, with the scene at the track's top or bottom.
+     The track (not moved) gives the timeline to the text around it through timeline-scope.
+     Without scroll-driven animations, or with reduced motion, none of this applies and the map stays whole and still. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .reading:has(.mappa) {
+        --corsa: 100vh;
+        --scena: calc(var(--page-width) / 3);
+        --inizio: calc((100vh + var(--scena)) / 2);
+        timeline-scope: --mappa;
+      }
+      .mappa { height: calc(var(--scena) + var(--corsa)); view-timeline: --mappa block; }
+      .mappa__scena {
+        position: sticky;
+        top: max(0px, (100vh - var(--scena)) / 2);
+      }
+      .mappa__scena,
+      .reading:has(.mappa) > :has(~ .prose),
+      .prose > :has(~ .mappa),
+      .prose > .mappa ~ *,
+      .reading:has(.mappa) > .prose ~ * {
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --mappa;
+        animation-range: cover var(--inizio) cover calc(var(--inizio) + var(--corsa));
+      }
+      .mappa__scena { animation-name: mappa-zoom; }
+      .reading:has(.mappa) > :has(~ .prose),
+      .prose > :has(~ .mappa) { animation-name: mappa-ferma-prima; }
+      .prose > .mappa ~ *,
+      .reading:has(.mappa) > .prose ~ * { animation-name: mappa-ferma-dopo; }
+    }
+  }
+
+  @keyframes mappa-zoom {
+    to { --zoom-t: 1; }
+  }
+  @keyframes mappa-ferma-prima {
+    from { translate: 0 0; }
+    to { translate: 0 var(--corsa); }
+  }
+  @keyframes mappa-ferma-dopo {
+    from { translate: 0 calc(-1 * var(--corsa)); }
+    to { translate: 0 0; }
+  }
+}

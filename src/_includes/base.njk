@@ -18,6 +18,9 @@
   <meta property="og:title" content="{{ pageTitle }}">
   <meta property="og:description" content="{{ pageDescription }}">
   <link rel="stylesheet" href="/css/site.css">
+  {%- for foglio in stili %}
+  <link rel="stylesheet" href="/css/{{ foglio }}.css">
+  {%- endfor %}
   <script type="module" src="/js/orbit.js"></script>
   <script type="module" src="/js/rail.js"></script>
   {% if page.url == "/" %}
