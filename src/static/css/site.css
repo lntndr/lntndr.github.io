@@ -23,6 +23,9 @@
     --color-cream-light: #fef3da;
     --color-paper: #e5cda8;
     --color-blue: #1b98e0;
+    /* Visited links: the logo's blue turned to violet in OKLCH (same lightness and chroma, hue 242° to 295°),
+       after the browsers' old blue/purple convention. */
+    --color-violet: #977bde;
     --color-white: #fff;
     /* The same site at night: a warm dark ground, cream ink a little dimmed, the blue unchanged. */
     --color-night: #1f1a14;
@@ -43,6 +46,7 @@
        still 3:1 on the ground (3.3 light, 4.8 dark), which is where every rule sits. */
     --color-rule: color-mix(in srgb, var(--color-text) 55%, var(--color-ground));
     --color-accent: var(--color-blue);
+    --color-visited: var(--color-violet);
     --color-on-accent: var(--color-ink);
     --color-tile-ink: var(--color-text);
     --color-on-tile-ink: var(--color-band);
@@ -92,14 +96,24 @@
     font-kerning: normal;
   }
 
+  /* Links: the text's own weight and colour, marked by a stroke of the logo's blue at half opacity,
+     thick and centred on the baseline like a highlighter; it crosses the descenders instead of skipping them.
+     The offset counts from the baseline to the stroke's top edge, so half the thickness upwards centres it.
+     Visited links take the violet, the usual blue/purple pair; :visited allows only colours, so only the colour changes. */
   a {
+    --link-stroke: 0.22em;
     color: inherit;
-    font-weight: 600;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.18em;
+    font-weight: inherit;
+    text-decoration-line: underline;
+    text-decoration-color: color-mix(in srgb, var(--color-accent) 50%, transparent);
+    text-decoration-thickness: var(--link-stroke);
+    text-underline-offset: calc(var(--link-stroke) / -2);
+    text-decoration-skip-ink: none;
   }
 
-  a:hover { text-decoration-thickness: 2px; }
+  a:visited { text-decoration-color: color-mix(in srgb, var(--color-visited) 50%, transparent); }
+  a:hover { text-decoration-color: var(--color-accent); }
+  a:visited:hover { text-decoration-color: var(--color-visited); }
 
   ::selection { background: var(--color-text); color: var(--color-ground); }
 
@@ -381,8 +395,8 @@
   }
 
   /* Links in the rail, the footer and the index: lighter, underlined on hover only. */
-  :is(.rail__nav, .colophon, .toc) a { font-weight: 500; text-decoration: none; }
-  :is(.rail__nav, .colophon, .toc) a:hover { text-decoration: underline; }
+  :is(.rail__nav, .colophon, .toc) a { font-weight: 500; text-decoration-line: none; }
+  :is(.rail__nav, .colophon, .toc) a:hover { text-decoration-line: underline; }
   .rail__sub a { font-weight: 400; }
 
   /* Cover: a tile in the mosaic, its whole surface a link to the post. */
