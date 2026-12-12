@@ -522,11 +522,11 @@
   .prose > :first-child { margin-block-start: 0; }
   .prose > :last-child { margin-block-end: 0; }
 
-  /* Paragraphs in the Italian book manner: no space between them, a 1em indent on the first line.
+  /* Paragraphs in the Italian book manner: no space between them, a 1.4em indent on the first line, as wide as the line height.
      The first paragraph after a heading, a break or a block starts flush; after a margin note the text goes on, so it indents.
      Blocks (lists, quotes, figures, tables, code) keep space above and below. */
   .prose p { margin: 0; }
-  :is(.prose, .prose blockquote) > :is(p, .margin-note) + p { text-indent: 1em; }
+  :is(.prose, .prose blockquote) > :is(p, .margin-note) + p { text-indent: 1.4em; }
 
   .prose h2 { margin: 1.6em 0 0.4em; font-size: 1.625rem; font-weight: 900; line-height: 1.1; scroll-margin-block-start: 1.5rem; }
   .prose :is(ul, ol) { --list-indent: 1.75rem; margin: 0.6em 0; padding-inline-start: var(--list-indent); }
