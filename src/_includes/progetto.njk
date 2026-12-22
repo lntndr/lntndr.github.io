@@ -1,7 +1,7 @@
 ---
 layout: base.njk
 ---
-{#- A project written in Markdown: title (in its own language if `lang` is set), optional subtitle, the text, a way back. -#}
+{#- A project written in Markdown: title (in its own language if `lang` is set), optional subtitle, the text, the other projects. -#}
 <article class="reading">
   {% if subtitle %}
   <hgroup>
@@ -15,5 +15,13 @@ layout: base.njk
   {% for credito in crediti %}
   <p class="page-credits"><a href="{{ credito.url }}">{{ credito.testo }}</a></p>
   {% endfor %}
-  <p class="page-back"><a href="/progetti/">Tutti i progetti</a></p>
+  <nav class="page-next" aria-labelledby="altri-progetti">
+    <h2 class="page-next__title" id="altri-progetti">Altri progetti</h2>
+    <ul class="stack" role="list">
+      {%- for project in collections.progetti %}{% if project.url != page.url %}
+      <li><a href="{{ project.url }}"{% if project.data.lang %} lang="{{ project.data.lang }}"{% endif %}>{{ project.data.title | smartApostrophes }}</a></li>
+      {%- endif %}{% endfor %}
+    </ul>
+    <p class="page-next__all"><a href="/progetti/">Tutti i progetti</a></p>
+  </nav>
 </article>

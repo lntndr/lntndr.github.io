@@ -4,6 +4,7 @@ import { graphicCover } from "./lib/covers/graphic.js";
 import { patternFor } from "./lib/covers/pattern.js";
 import { checkMasters, photoCover } from "./lib/covers/photo.js";
 import { resolveCover } from "./lib/covers/resolve.js";
+import { excerpt } from "./lib/excerpt.js";
 import { toneOf } from "./lib/tones.js";
 import { sideNotes } from "./lib/notes.js";
 import { containers } from "./lib/containers.js";
@@ -25,7 +26,7 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/static": "/" });
   // Photo masters stay out of the published site: only their generated sizes are served.
   const publicMedia = { filter: ["**/*.svg", "**/*.webp"] };
-  eleventyConfig.addPassthroughCopy({ "src/blog/posts/media": "blog/posts/media" }, publicMedia);
+  eleventyConfig.addPassthroughCopy({ "src/blog/posts/media": "media" }, publicMedia);
   eleventyConfig.on("eleventy.before", () => checkMasters(["src/blog/posts/media"]));
 
   const photoCovers = new Map();
@@ -74,6 +75,8 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("dateIt", (date) => dateFormatter.format(date));
   eleventyConfig.addFilter("dateIso", (date) => date.toISOString().slice(0, 10));
   eleventyConfig.addFilter("toneOf", toneOf);
+  // The opening words of a post, as the description of a page whose front matter has none.
+  eleventyConfig.addFilter("postExcerpt", (page, posts = []) => excerpt(posts.find((post) => post.url === page.url)?.rawInput));
   eleventyConfig.addFilter("coverPattern", ({ title, body }, name, options) => patternFor(name, title, body, options));
   eleventyConfig.addFilter("coverKind", resolveCover);
   eleventyConfig.addFilter("coverDrawing", (post) => patternFor("weave", post.data.title, post.rawInput));

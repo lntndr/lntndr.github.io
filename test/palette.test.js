@@ -39,13 +39,14 @@ for (const [scheme, tokens] of Object.entries(SCHEMES)) {
   });
 
   // Every thin rule sits on the ground; the focus outline can also fall on the paper surface.
-  test(`${scheme}: rules and the focus outline reach 3:1`, () => {
+  test(`${scheme}: rules, the quote bar and the focus outline reach 3:1`, () => {
     assert.ok(ratio(tokens, "--color-rule", "--color-ground") >= 3, `rule: ${ratio(tokens, "--color-rule", "--color-ground").toFixed(2)}`);
+    assert.ok(ratio(tokens, "--color-quote-bar", "--color-ground") >= 3, `quote bar: ${ratio(tokens, "--color-quote-bar", "--color-ground").toFixed(2)}`);
     for (const bg of ["--color-ground", "--color-surface"]) assert.ok(ratio(tokens, "--color-text", bg) >= 3, `focus on ${bg}`);
   });
 }
 
-// In light the blue is 2.74:1 on cream (the logo and the quote bar, both alongside other cues); in dark it must reach 3:1.
+// In light the blue is 2.74:1 on cream (the logo, which carries its name in the link); in dark it must reach 3:1.
 test("dark: the blue accent reaches 3:1 on the ground", () => {
   assert.ok(ratio(dark, "--color-accent", "--color-ground") >= 3);
 });

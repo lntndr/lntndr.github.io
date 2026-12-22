@@ -46,6 +46,8 @@
        still 3:1 on the ground (3.3 light, 4.8 dark), which is where every rule sits. */
     --color-rule: color-mix(in srgb, var(--color-text) 55%, var(--color-ground));
     --color-accent: var(--color-blue);
+    /* The bar beside a quotation: the blue a little darker, as on the light ground the logo's own stops at 2.9:1. */
+    --color-quote-bar: color-mix(in srgb, var(--color-accent) 85%, var(--color-text));
     --color-visited: var(--color-violet);
     --color-on-accent: var(--color-ink);
     --color-tile-ink: var(--color-text);
@@ -315,26 +317,16 @@
   }
 
   /* The menu: at the bottom of the rail, just above the footer. The bottom margin leaves room for the footer,
-     which the grid lays over the rail: its two lines, their gap and 1rem of space. */
+     which the grid lays over the rail: its line and 1rem of space. */
   .rail__nav {
     align-self: stretch;
-    margin-block: auto calc(2 * var(--font-size-small) * var(--line-height) + var(--stack-gap) + 1rem);
+    margin-block: auto calc(var(--font-size-small) * var(--line-height) + 1rem);
     text-align: center;
     transform: translateY(calc(-1 * var(--block-lift, 0px)));
     transition: opacity 150ms ease;
   }
 
-  /* Second level: the pages of the current section, a little smaller, long titles balanced over their lines,
-     on the cover's paper (a deeper tone than the band's cream) from edge to edge of the rail. */
-  .rail__sub {
-    margin: 0.4rem -0.75rem 0;
-    padding: 0.5rem 0.75rem;
-    background: var(--color-surface);
-    font-size: var(--font-size-small);
-    text-wrap: balance;
-  }
-
-  /* Year, initials and links: the page footer, at the bottom of the left rail, centred on the circle and the name.
+  /* Links: the page footer, at the bottom of the left rail, centred on the circle and the name.
      It stays last in the HTML (a footer cannot sit inside the rail's header) and the grid places it over the rail. */
   .colophon {
     position: sticky;
@@ -381,8 +373,6 @@
       text-align: start;
     }
     :is(.rail__nav, .colophon) .stack { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
-    /* The open section takes a row of its own, its pages in a row under it. */
-    .rail__nav li:has(> .rail__sub) { flex-basis: 100%; }
   }
 
   /* Index of the sections: in the bottom right corner of the page column, over the free space beside the text.
@@ -435,7 +425,6 @@
   /* Links in the rail, the footer and the index: lighter, underlined on hover only. */
   :is(.rail__nav, .colophon, .toc) a { font-weight: 500; text-decoration-line: none; }
   :is(.rail__nav, .colophon, .toc) a:hover { text-decoration-line: underline; }
-  .rail__sub a { font-weight: 400; }
 
   /* Cover: a tile in the mosaic, its whole surface a link to the post. */
   .cover {
@@ -462,7 +451,8 @@
   .cover__title {
     align-self: start;
     margin: 0;
-    font-size: clamp(1.5rem, 2.6vw, 2.4rem);
+    /* Fluid sizes keep a strong part in rem, or browser zoom would barely enlarge them (test/zoom.test.js). */
+    font-size: clamp(1.625rem, 1.25rem + 1.25vw, 2.4rem);
   }
 
   .cover__title a { font-weight: inherit; text-decoration: none; }
@@ -542,7 +532,7 @@
 
   .page-title {
     margin: 0 0 1.5rem;
-    font-size: clamp(2.25rem, 6vw, 4rem);
+    font-size: clamp(2.5rem, 2rem + 2.25vw, 4rem);
   }
 
   .page-title a { font-weight: inherit; text-decoration: none; }
@@ -550,7 +540,10 @@
   /* Subtitle of a post (front matter "subtitle"), under the title in the same hgroup. */
   .page-subtitle { margin: -0.75rem 0 1.75rem; font-size: 1.5rem; font-style: italic; line-height: 1.25; text-wrap: balance; }
   .page-meta { margin: 0 0 0.4rem; font-size: 0.95rem; }
-  .page-back { margin: 2.4em 0 0; }
+  /* At the end of a project: the other ones, then the whole list. */
+  .page-next { margin-block-start: 3rem; padding-block-start: 1rem; border-block-start: 1px solid var(--color-rule); font-size: 1.25rem; }
+  .page-next__title { margin: 0 0 0.4em; font-size: 1.25rem; font-weight: 900; line-height: 1.1; }
+  .page-next__all { margin: 1em 0 0; font-size: 1rem; }
   .page-credits { margin: 2.4em 0 0; font-size: var(--font-size-small); }
   .page-credits + .page-credits { margin-block-start: 0.4em; }
 
@@ -572,7 +565,7 @@
   /* Below h2 at every width: the size of the text, set apart by weight and space. */
   .prose h3 { margin: 1.4em 0 0.3em; font-size: 1.25rem; font-weight: 700; line-height: 1.2; scroll-margin-block-start: 1.5rem; }
   .prose :is(ul, ol) { --list-indent: 1.75rem; margin: 0.6em 0; padding-inline-start: var(--list-indent); }
-  .prose blockquote { margin: 1em 0; padding-inline-start: 1rem; border-inline-start: 3px solid var(--color-accent); font-style: italic; }
+  .prose blockquote { margin: 1em 0; padding-inline-start: 1rem; border-inline-start: 3px solid var(--color-quote-bar); font-style: italic; }
   .prose img { display: block; max-width: 100%; height: auto; background: var(--color-image-ground); }
   /* Photographs (raster files) are dimmed at night like the cover photos, over the page ground; drawings keep full strength. */
   .prose img:is([src$=".jpg"], [src$=".jpeg"], [src$=".webp"], [src$=".avif"]) { background: none; opacity: var(--photo-opacity); }

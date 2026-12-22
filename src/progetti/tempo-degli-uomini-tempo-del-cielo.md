@@ -1,6 +1,6 @@
 ---
 title: Tempo degli uomini, tempo del cielo
-menu: Tempo degli uomini
+description: Un progetto fotografico di Nausicaa Giulia Bianchi sul paesaggio della bassa val di Chiana, per I Quaderni di Photo Città della Pieve.
 ordine: 1
 # Nunjucks only for the map include below; the text must not contain {{, {% or {#.
 templateEngineOverride: njk,md

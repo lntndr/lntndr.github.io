@@ -1,0 +1,27 @@
+name: Controlli
+
+# Tests, HTML and CSS validation and accessibility: on every branch, and before each deploy (deploy.yml calls this).
+on:
+  push:
+    branches-ignore: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  controlli:
+    runs-on: ubuntu-latest
+    # The three checks do not depend on each other: they run side by side, and each reports its own result.
+    strategy:
+      fail-fast: false
+      matrix:
+        comando: [test, validate, a11y]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run ${{ matrix.comando }}

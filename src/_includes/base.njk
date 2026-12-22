@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   {% set pageTitle = ((title | smartApostrophes) + " – " + site.title) if title else site.title %}
-  {% set pageDescription = summary or description or site.description %}
+  {% set pageDescription = summary or description or (page | postExcerpt(collections.posts)) or site.description %}
   <title>{{ pageTitle }}</title>
   <meta name="description" content="{{ pageDescription }}">
   <meta name="author" content="{{ site.title }}">
@@ -17,6 +17,14 @@
   <meta property="og:url" content="{{ site.url }}{{ page.url }}">
   <meta property="og:title" content="{{ pageTitle }}">
   <meta property="og:description" content="{{ pageDescription }}">
+  <meta property="og:site_name" content="{{ site.title }}">
+  <meta property="og:locale" content="it_IT">
+  {#- The same card for every page; its source is scripts/anteprima.html. -#}
+  <meta property="og:image" content="{{ site.url }}/anteprima.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Il nome Andrea Lanterna accanto a un cerchio blu con sette punti bianchi.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/css/site.css">
   {%- for foglio in stili %}
   <link rel="stylesheet" href="/css/{{ foglio }}.css">
@@ -59,18 +67,12 @@
     <nav class="rail__nav" aria-label="Principale">
       {#- A section link is bold anywhere in its section; aria-current marks the page itself only. -#}
       {% set inProjects = page.url.startsWith("/progetti/") %}
+      {#- The posts live at the site root, so their section is told by the source folder. -#}
+      {% set inPosts = page.inputPath.startsWith("./src/blog/posts/") %}
       <ul class="stack" role="list">
         <li><a href="/chi-sono/"{% if page.url == "/chi-sono/" %} aria-current="page"{% endif %}>chi sono</a></li>
-        <li><a href="/progetti/"{% if page.url == "/progetti/" %} aria-current="page"{% elif inProjects %} data-section{% endif %}>progetti</a>
-          {%- if inProjects %}
-          <ul class="rail__sub stack" role="list">
-            {%- for project in collections.progetti %}
-            <li><a href="{{ project.url }}"{% if project.url == page.url %} aria-current="page"{% endif %}{% if project.data.lang %} lang="{{ project.data.lang }}"{% endif %}>{{ project.data.menu or project.data.title }}</a></li>
-            {%- endfor %}
-          </ul>
-          {%- endif %}
-        </li>
-        <li><a href="/blog/"{% if page.url == "/blog/" %} aria-current="page"{% elif page.url.startsWith("/blog/") %} data-section{% endif %}>penzierini</a></li>
+        <li><a href="/progetti/"{% if page.url == "/progetti/" %} aria-current="page"{% elif inProjects %} data-section{% endif %}>progetti</a></li>
+        <li><a href="/blog/"{% if page.url == "/blog/" %} aria-current="page"{% elif inPosts %} data-section{% endif %}>penzierini</a></li>
       </ul>
     </nav>
   </header>
@@ -95,8 +97,6 @@
   </div>
   <footer class="colophon">
     <ul class="stack" role="list">
-      {#- PROVVISORIO: l'indirizzo della newsletter su Substack non è ancora deciso. -#}
-      <li><a href="https://substack.com/">substack</a></li>
       <li><a href="/feed.xml">RSS</a></li>
     </ul>
   </footer>

@@ -13,7 +13,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  controlli:
+    uses: ./.github/workflows/controlli.yml
+
   build:
+    needs: controlli
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

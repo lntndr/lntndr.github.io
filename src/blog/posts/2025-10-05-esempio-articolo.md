@@ -45,7 +45,7 @@ Testo di riempimento dopo gli elenchi. Serve a vedere se il ritmo verticale torn
 
 Dopo la citazione il discorso riprende. Testo di riempimento che commenta quanto appena citato, come farebbe un articolo vero, e prepara il passaggio successivo.[^citazione]
 
-![Colline stilizzate, disegnate a linee](/blog/posts/media/colline.svg "Una figura con la didascalia nel margine, all'altezza dell'immagine.")
+![Colline stilizzate, disegnate a linee](/media/colline.svg "Una figura con la didascalia nel margine, all'altezza dell'immagine.")
 
 Un paragrafo dopo la figura. Il testo deve riprendere senza scarti, come se l'immagine fosse una pausa naturale nella lettura.
 
