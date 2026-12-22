@@ -23,7 +23,7 @@
     @media (prefers-reduced-motion: no-preference) {
       .reading:has(.mappa) {
         --corsa: 100vh;
-        --scena: calc(var(--page-width) / 3);
+        --scena: var(--mappa-alta);
         --inizio: calc((100vh + var(--scena)) / 2);
         timeline-scope: --mappa;
       }

@@ -4,7 +4,7 @@ import { graphicCover } from "./lib/covers/graphic.js";
 import { patternFor } from "./lib/covers/pattern.js";
 import { checkMasters, photoCover } from "./lib/covers/photo.js";
 import { resolveCover } from "./lib/covers/resolve.js";
-import { toneAt } from "./lib/tones.js";
+import { toneOf } from "./lib/tones.js";
 import { sideNotes } from "./lib/notes.js";
 import { containers } from "./lib/containers.js";
 import { figures } from "./lib/figures.js";
@@ -50,6 +50,14 @@ export default function (eleventyConfig) {
     return posts;
   });
 
+  // The project pages, in the order of their front matter key `ordine`, then by title: the menu and the index both use it.
+  eleventyConfig.addCollection("progetti", (api) =>
+    api
+      .getFilteredByGlob("src/progetti/*.{md,njk}")
+      .filter((page) => page.url && page.url !== "/progetti/")
+      .sort((a, b) => (a.data.ordine ?? Infinity) - (b.data.ordine ?? Infinity) || a.data.title.localeCompare(b.data.title, "it")),
+  );
+
   // Italian quotes and typographic apostrophes in the text, without other automatic replacements.
   eleventyConfig.amendLibrary("md", (md) => {
     md.set({ typographer: true, quotes: "«»‘’" });
@@ -65,7 +73,7 @@ export default function (eleventyConfig) {
 
   eleventyConfig.addFilter("dateIt", (date) => dateFormatter.format(date));
   eleventyConfig.addFilter("dateIso", (date) => date.toISOString().slice(0, 10));
-  eleventyConfig.addFilter("toneAt", toneAt);
+  eleventyConfig.addFilter("toneOf", toneOf);
   eleventyConfig.addFilter("coverPattern", ({ title, body }, name, options) => patternFor(name, title, body, options));
   eleventyConfig.addFilter("coverKind", resolveCover);
   eleventyConfig.addFilter("coverDrawing", (post) => patternFor("weave", post.data.title, post.rawInput));

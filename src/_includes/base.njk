@@ -64,10 +64,8 @@
         <li><a href="/progetti/"{% if page.url == "/progetti/" %} aria-current="page"{% elif inProjects %} data-section{% endif %}>progetti</a>
           {%- if inProjects %}
           <ul class="rail__sub stack" role="list">
-            {%- for project in collections.all | sort(false, false, "data.title") %}
-            {%- if project.url.startsWith("/progetti/") and project.url != "/progetti/" %}
+            {%- for project in collections.progetti %}
             <li><a href="{{ project.url }}"{% if project.url == page.url %} aria-current="page"{% endif %}{% if project.data.lang %} lang="{{ project.data.lang }}"{% endif %}>{{ project.data.menu or project.data.title }}</a></li>
-            {%- endif %}
             {%- endfor %}
           </ul>
           {%- endif %}

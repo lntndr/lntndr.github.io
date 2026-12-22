@@ -9,10 +9,9 @@ permalink: /progetti/
   <div class="prose">
     <p>[Introduzione.]</p>
     <ul>
-      <li><a href="/progetti/tempo-degli-uomini-tempo-del-cielo/">Tempo degli uomini, tempo del cielo</a></li>
-      <li><a href="/progetti/maitimer/">MaiTimer</a></li>
-      <li><a href="/progetti/ida-ets/">IDA ETS</a></li>
-      <li><a href="/progetti/the-soul-and-the-machine/" lang="en">The Soul and the Machine</a></li>
+      {%- for project in collections.progetti %}
+      <li><a href="{{ project.url }}"{% if project.data.lang %} lang="{{ project.data.lang }}"{% endif %}>{{ project.data.title | smartApostrophes }}</a></li>
+      {%- endfor %}
     </ul>
   </div>
 </div>

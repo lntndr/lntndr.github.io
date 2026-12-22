@@ -53,6 +53,9 @@
     /* The circle in the rail, the same in both schemes (orbit.js reads these too). */
     --color-orbit: var(--color-blue);
     --color-on-orbit: var(--color-white);
+    --color-focus-orbit: var(--color-ink);
+    /* Water on the map: sea and lakes, halfway between the page and the paper, so that small lakes show too. */
+    --color-water: color-mix(in srgb, var(--color-surface) 60%, var(--color-ground));
     --color-image-ground: transparent;
     --photo-opacity: 1;
 
@@ -147,7 +150,6 @@
 
   @media (width <= 40rem) {
     .with-rail { display: block; }
-    .reading { --page-width: 100vw; }
   }
 
   /* The free space around the column splits at the golden ratio: 0.618 before, 0.382 after. */
@@ -162,6 +164,11 @@
       min((100% - var(--reading-measure)) * 0.618, 100% - var(--reading-measure) - var(--reading-gutter))
     );
     padding-block: clamp(1.5rem, 5vw, 4rem);
+  }
+
+  /* After the rule above, which it overrides: here the rail is stacked and takes no width. */
+  @media (width <= 40rem) {
+    .reading { --page-width: 100vw; }
   }
 
   /* The margin column: on wide screens the space left of the reading column holds section headings,
@@ -271,6 +278,15 @@
   .orbit__still > circle { fill: var(--color-orbit); }
   .orbit__still g { fill: var(--color-on-orbit); }
   .orbit__live { display: none; }
+  /* The drawing covers the link's own outline, so the focus ring is drawn above it, 3px at any size of the circle. */
+  .orbit:focus-visible { outline: none; }
+  .orbit:focus-visible::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: calc(3px / var(--orbit-scale, 1)) solid var(--color-focus-orbit);
+    border-radius: 50%;
+  }
 
   /* The name hangs right under the circle, read bottom to top; turned half a circle, its top edge is the bottom on screen. */
   .rail__spine {
@@ -353,10 +369,10 @@
       gap: 0.75rem 1rem;
       height: auto;
     }
-    .rail__head { flex: 1 1 auto; flex-direction: row; gap: 0.75rem 1rem; }
+    .rail__head { flex: 1 1 100%; min-width: 0; flex-direction: row; gap: 0.75rem 1rem; }
     .rail__initials { display: none; }
     .orbit { width: 5rem; }
-    .rail__spine { flex: 1 1 10rem; writing-mode: horizontal-tb; transform: none; }
+    .rail__spine { flex: 1 1 0; min-width: 0; white-space: normal; writing-mode: horizontal-tb; transform: none; }
     .rail__nav { flex: 1 0 100%; margin: 0; text-align: start; }
     .colophon {
       position: static;
@@ -369,7 +385,8 @@
     .rail__nav li:has(> .rail__sub) { flex-basis: 100%; }
   }
 
-  /* Index of the sections: in the bottom right corner of the page column, over the free space beside the text. */
+  /* Index of the sections: in the bottom right corner of the page column, over the free space beside the text.
+     Up to 75rem that space is narrower than the index, so it sits in the flow instead, above the title and as wide as the text. */
   .toc-room {
     z-index: 1;
     grid-column: 2;
@@ -391,13 +408,29 @@
     pointer-events: auto;
   }
 
+  @media (width <= 75rem) {
+    .with-rail:has(.toc-room) { grid-template-rows: auto minmax(0, 1fr); min-height: 100vh; }
+    .toc-room { display: block; grid-row: 1; justify-items: normal; }
+    .toc-room + .page-column { grid-row: 2; }
+    /* The same column as .reading. */
+    .toc {
+      --reading-gutter: clamp(1rem, 4vw, 3rem);
+      --reading-measure: 36rem;
+      position: static;
+      width: min(100% - 2 * var(--reading-gutter), var(--reading-measure));
+      margin-inline-start: max(
+        var(--reading-gutter),
+        min((100% - var(--reading-measure)) * 0.618, 100% - var(--reading-measure) - var(--reading-gutter))
+      );
+      padding: 0.75rem 0;
+      border-block-start: 0;
+      border-block-end: 1px solid var(--color-rule);
+    }
+  }
+
   .toc summary { font-weight: 900; cursor: pointer; }
   /* Leaves room for the menu above, so a long index scrolls instead of covering it. */
   .toc ol { margin-block-start: 0.6rem; max-height: calc(100vh - 16rem); overflow-y: auto; }
-
-  @media (width <= 40rem) {
-    .toc { position: static; width: auto; padding: 0.6rem 1rem; border-block-start: 0; border-block-end: 1px solid var(--color-rule); }
-  }
 
   /* Links in the rail, the footer and the index: lighter, underlined on hover only. */
   :is(.rail__nav, .colophon, .toc) a { font-weight: 500; text-decoration-line: none; }
@@ -477,11 +510,11 @@
   }
 
   /* Under the mosaic: the link to the whole archive. */
-  .more { margin: 0; padding: 1rem clamp(1rem, 3vw, 2rem); border-block-start: 1px solid var(--color-rule); }
+  .more { margin: 0; padding: 1rem 0.8rem; border-block-start: 1px solid var(--color-rule); }
 
   .year-band {
     margin: 0;
-    padding: 0.35rem 1rem;
+    padding: 0.35rem 0.8rem;
     border-block-end: 1px solid var(--color-rule);
     font-size: 1rem;
     font-weight: 900;
@@ -533,9 +566,11 @@
      The first paragraph after a heading, a break or a block starts flush; after a margin note the text goes on, so it indents.
      Blocks (lists, quotes, figures, tables, code) keep space above and below. */
   .prose p { margin: 0; }
-  :is(.prose, .prose blockquote) > :is(p, .margin-note) + p { text-indent: 1.4em; }
+  :is(.prose, .prose blockquote, .scheda) > :is(p, .margin-note) + p { text-indent: 1.4em; }
 
   .prose h2 { margin: 1.6em 0 0.4em; font-size: 1.625rem; font-weight: 900; line-height: 1.1; scroll-margin-block-start: 1.5rem; }
+  /* Below h2 at every width: the size of the text, set apart by weight and space. */
+  .prose h3 { margin: 1.4em 0 0.3em; font-size: 1.25rem; font-weight: 700; line-height: 1.2; scroll-margin-block-start: 1.5rem; }
   .prose :is(ul, ol) { --list-indent: 1.75rem; margin: 0.6em 0; padding-inline-start: var(--list-indent); }
   .prose blockquote { margin: 1em 0; padding-inline-start: 1rem; border-inline-start: 3px solid var(--color-accent); font-style: italic; }
   .prose img { display: block; max-width: 100%; height: auto; background: var(--color-image-ground); }
@@ -639,6 +674,7 @@
      but on the page column's width (--page-width on .reading; vw, as the validator lacks container units)
      instead of the reading column's. A classic scrollbar makes vw a little too wide: .page-column clips the excess.
      Strokes keep their width whatever the scale (an attribute in the SVG: the validator lacks the property). */
+  .reading:has(.mappa) { --mappa-alta: calc(var(--page-width) / 3); --mappa-centro: 0.5; }
   .mappa {
     clear: both;
     width: var(--page-width);
@@ -651,12 +687,25 @@
      --fuoco-x/y moved to the centre). Every point p goes to centre + (p − focus) × scale; with --zoom-t at 0
      (no scroll animation) the map is whole and still. The animation is in css/scroll.css, loaded by this page only. */
   .mappa__scena {
-    --mappa-zoom: 3;
+    --mappa-zoom: 2.8;
+    /* The map keeps its 3:1 shape and is as high as --mappa-alta: when that makes it wider than the page,
+       the page shows the part around --mappa-centro (a fraction of the map's width) and .page-column clips the rest. */
+    width: calc(3 * var(--mappa-alta));
+    margin-inline-start: min(0px, var(--page-width) / 2 - var(--mappa-centro) * 3 * var(--mappa-alta));
     --scala: calc(1 + (var(--mappa-zoom) - 1) * var(--zoom-t, 0));
-    --centro-x: calc(var(--fuoco-x) + (50% - var(--fuoco-x)) * var(--zoom-t, 0));
+    --centro-x: calc(var(--fuoco-x) + (var(--mappa-centro) * 100% - var(--fuoco-x)) * var(--zoom-t, 0));
     --centro-y: calc(var(--fuoco-y) + (50% - var(--fuoco-y)) * var(--zoom-t, 0));
     position: relative;
     overflow: clip;
+  }
+  /* Up to 80rem a strip as wide as the page would be too low for the names: the map is higher and cropped
+     between Città della Pieve and Rome, and zooms a little less to keep the towns in the frame. */
+  @media (width <= 80rem) {
+    .reading:has(.mappa) {
+      --mappa-alta: max(var(--page-width) / 3, min(1.25 * var(--page-width), 60vh));
+      --mappa-centro: 0.4155;
+    }
+    .mappa__scena { --mappa-zoom: 2.6; }
   }
   .mappa__svg {
     display: block;
@@ -666,12 +715,12 @@
     translate: calc(var(--centro-x) - var(--fuoco-x) * var(--scala)) calc(var(--centro-y) - var(--fuoco-y) * var(--scala));
     scale: var(--scala);
   }
-  .mappa__mare { fill: var(--color-band); }
+  .mappa__mare { fill: var(--color-water); }
   .mappa__terra { fill: var(--color-ground); }
   /* The zoom scales the whole SVG, strokes too (non-scaling-stroke ignores a CSS scale): divide them back. */
   .mappa__confini, .mappa__costa { fill: none; stroke-width: calc(1px / var(--scala)); stroke-linejoin: round; }
   /* Lakes: water like the sea, without a shore line. */
-  .mappa__laghi { fill: var(--color-band); }
+  .mappa__laghi { fill: var(--color-water); }
   .mappa__confini { stroke: var(--color-rule); }
   .mappa__costa { stroke: var(--color-text); }
   /* A place: its dot sits on the point (--x, --y), carried by the zoom; the name on the side given by data-lato. */
